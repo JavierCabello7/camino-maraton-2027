@@ -73,6 +73,17 @@
     #profileLabelFeedback:empty { display: none; }
     #profileLabelFeedback[data-state="error"] { color: #8c2828; }
     #profileLabelFeedback[data-state="success"] { color: var(--green-dark); font-weight: 700; }
+    .schedule-panel { margin: 0 0 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; }
+    .schedule-panel > summary { cursor: pointer; padding: 14px 16px; font-weight: 800; }
+    .schedule-panel[open] > summary { border-bottom: 1px solid var(--line); }
+    .schedule-editor { padding: 14px 16px 16px; }
+    .schedule-editor > p { margin: 0 0 12px; color: var(--muted); }
+    .schedule-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; }
+    .schedule-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    #scheduleFeedback[data-state="error"], #moveFeedback[data-state="error"] { color: #8c2828; font-weight: 700; }
+    #scheduleFeedback[data-state="success"], #moveFeedback[data-state="success"] { color: var(--green-dark); font-weight: 700; }
+    .session-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .session-stack { display: grid; gap: 8px; }
     .button { min-height: 46px; padding: 10px 15px; border: 1px solid var(--green); border-radius: 11px; background: var(--green); color: white; font-weight: 750; text-align: center; }
     .button:hover { background: var(--green-dark); }
     .button.secondary { color: var(--green-dark); background: white; }
@@ -182,6 +193,9 @@
       main { padding-top: 18px; }
       .toolbar { grid-template-columns: 1fr; }
       .profile-editor { max-width: none; }
+      .schedule-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .session-actions { width: 100%; }
+      .session-actions .button { flex: 1 1 130px; }
       .calendar-day { min-height: 58px; padding: 5px 1px; }
       .calendar-grid { gap: 3px; }
       .calendar-body { padding: 13px 11px 15px; }
@@ -232,7 +246,7 @@
   </header>
 
   <main class="wrap">
-    <p class="privacy-note"><strong>Privacidad:</strong> los registros se guardan solo en este navegador y dispositivo. No hay cuenta ni sincronización entre teléfonos. Usa Exportar e Importar JSON para pasar una copia manualmente; ese archivo puede contener notas personales.</p>
+    <p class="privacy-note"><strong>Privacidad:</strong> registros y horarios se guardan solo en este navegador y dispositivo. No hay cuenta ni sincronización entre teléfonos. Usa Exportar e Importar JSON para pasar una copia manualmente; ese archivo puede contener notas personales.</p>
 
     <section id="safetyNote" class="alert" aria-labelledby="safetyNoteTitle">
       <h2 id="safetyNoteTitle">Seguridad y uso responsable</h2>
@@ -268,6 +282,24 @@
       <p class="dialog-help" id="profileLabelHelp">Solo se guarda en este dispositivo; el nombre no se incluye al exportar.</p>
       <p class="dialog-help" id="profileLabelFeedback" role="status" aria-live="polite"></p>
     </form>
+
+    <details class="schedule-panel" id="schedulePanel">
+      <summary>Editar días habituales</summary>
+      <form class="schedule-editor" id="scheduleForm">
+        <p>Elige el día habitual de cada tipo de sesión para este perfil. Solo cambia el día: los kilómetros, el tipo de entrenamiento y los totales no cambian. Los días deben ser distintos; los cambios puntuales de una semana se hacen en cada tarjeta. Si eliges miércoles, el rodaje y la fuerza opcional aparecerán como dos sesiones separadas.</p>
+        <div class="schedule-grid">
+          <div class="field"><label for="preferredDay0">Rodaje fácil 1</label><select id="preferredDay0" data-slot="0"></select></div>
+          <div class="field"><label for="preferredDay1">Sesión de calidad</label><select id="preferredDay1" data-slot="1"></select></div>
+          <div class="field"><label for="preferredDay3">Rodaje fácil 2</label><select id="preferredDay3" data-slot="3"></select></div>
+          <div class="field"><label for="preferredDay6">Tirada larga</label><select id="preferredDay6" data-slot="6"></select></div>
+        </div>
+        <div class="schedule-actions">
+          <button class="button" type="submit">Guardar días habituales</button>
+          <button class="button secondary" type="button" id="resetScheduleButton">Restablecer horario original</button>
+        </div>
+        <p class="dialog-help" id="scheduleFeedback" role="status" aria-live="polite"></p>
+      </form>
+    </details>
 
     <details class="calendar-panel" id="monthlyCalendar">
       <summary>
@@ -347,7 +379,7 @@
         </div>
         <p><strong>Cómo encajar Q en los km del martes:</strong> calienta con 10–15 minutos de trote fácil y movilidad dinámica; luego haz las repeticiones con recuperación suave solo entre ellas (sin añadir una recuperación final obligatoria); termina con 10 minutos fáciles. El total que marca el martes ya incluye calentamiento, trabajo, recuperaciones y vuelta a la calma. La app muestra el subtotal de trabajo + recuperaciones y el total semanal asignado. Como no se fija ritmo, la distancia recorrida durante los calentamientos varía: mantén los dos calentamientos/enfriamientos y reduce repeticiones para no superar el total indicado. Si el bloque no cabe, corre fácil en vez de saltarte calentamiento/enfriamiento o añadir kilómetros. Q5 reducido son 2 × 1 km con 400 m suaves entre ambos; Q1 reducido son 2 × 400 m con 200 m suaves entre ambos.</p>
         <h3>Otros días y recuperación</h3>
-        <p>El lunes y el jueves son rodajes fáciles. El miércoles se puede hacer fuerza general durante 20–35 minutos o descansar; viernes y sábado son descanso. La tirada larga de entrenamiento del domingo es fácil, a ritmo de conversación. <strong>El tope absoluto es 3 horas:</strong> si llegas a ese tiempo antes de completar la distancia, detente, registra los km reales y no recuperes ni añadas después lo que falte. El rango de pico de 24–26 km es condicional, no una obligación; el tope de tiempo prevalece.</p>
+        <p>Los días de los rodajes fáciles, la sesión de calidad y la tirada larga son configurables en «Editar días habituales». La fuerza general (20–35 minutos) es opcional; si coincide con un rodaje, puedes hacerla aparte o descansar. Las sesiones largas son fáciles, a ritmo de conversación, con un tope absoluto de 3 horas: si llegas a ese tiempo antes de completar la distancia, detente, registra los km reales y no recuperes ni añadas después lo que falte. El rango de pico de 24–26 km es condicional, no una obligación; el tope de tiempo prevalece.</p>
         <p>Las semanas 4, 8, 12, 16 y 19 son de recuperación; 20–22 reducen carga antes de la carrera. Si se retrasa el plan, no comprimas semanas ni recuperes sesiones perdidas.</p>
         <div class="note-box"><strong>Sobre la carga y el objetivo:</strong> la progresión parte de rodajes fáciles de 6–8 km: empieza con tres días y avanza hasta cuatro, con descargas y taper. Los picos semanales planificados para A y B son 54 y 55 km; el pico condicional de tirada larga es 24 y 26 km respectivamente, con una sesión de calidad semanal. Es un aumento frente a los 45/46 km anteriores; no es una garantía de preparación ni de sub-4:30. El objetivo requeriría aproximadamente 6:24 min/km de promedio y debe revisarse según la evolución y con orientación profesional.</div>
         <p>La maratón de la semana 23 es un evento, no una tirada larga de entrenamiento; la aplicación no prescribe un tiempo de carrera. El tope de 3 horas se refiere a las tiradas largas de entrenamiento.</p>
@@ -409,11 +441,32 @@
     </form>
   </dialog>
 
+  <dialog id="moveDialog" aria-labelledby="moveDialogTitle" aria-describedby="moveDialogHelp">
+    <form class="dialog-inner" id="moveForm">
+      <div class="dialog-head">
+        <div><h2 id="moveDialogTitle">Cambiar día de esta semana</h2><p class="session-date" id="moveDialogHelp"></p></div>
+        <button type="button" class="icon-button" id="closeMoveDialog" aria-label="Cerrar">×</button>
+      </div>
+      <div class="dialog-section">
+        <label for="moveTargetDay">Nuevo día</label>
+        <select id="moveTargetDay"></select>
+      </div>
+      <p class="dialog-help" id="moveFeedback" role="status" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button type="submit" class="button">Guardar cambio</button>
+        <button type="button" class="button secondary" id="resetWeekMove">Volver al día habitual</button>
+        <button type="button" class="button secondary" id="cancelMoveDialog">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
   <script>
     "use strict";
     const STORAGE_KEY = "maraton-plan-local-v1";
     const DEFAULT_PROFILE_LABELS = {"runner-a":"Corredor/a A","runner-b":"Corredor/a B"};
     const PROFILE_IDS = Object.keys(DEFAULT_PROFILE_LABELS);
+    const runSlots = [0,1,3,6];
+    const planIndexBySlot = {0:0,1:1,3:2,6:3};
     const rawWeeks = [
       [[7,0,7,8,22],[7,0,7,8,22]],
       [[6,5,6,9,26],[6,5,6,9,26]],
@@ -467,11 +520,65 @@
     let calendarMonth = new Date(Date.UTC(2026, 11, 1));
     let selectedCalendarDate = weekStart(1);
 
+    function defaultSchedulePreferences() {
+      return Object.fromEntries(PROFILE_IDS.map((profile) => [profile, Object.fromEntries(runSlots.map((slot) => [String(slot), slot]))]));
+    }
+    function normalizeSchedulePreferences(value) {
+      if (value === undefined || value === null) return defaultSchedulePreferences();
+      if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+      const normalized = {};
+      for (const profile of PROFILE_IDS) {
+        const pattern = value[profile];
+        if (!pattern || typeof pattern !== "object" || Array.isArray(pattern)) return null;
+        const days = runSlots.map((slot) => pattern[String(slot)]);
+        if (days.some((day) => !Number.isInteger(day) || day < 0 || day > 6) || new Set(days).size !== runSlots.length) return null;
+        normalized[profile] = Object.fromEntries(runSlots.map((slot) => [String(slot), pattern[String(slot)]]));
+      }
+      return normalized;
+    }
+    function normalizeWeekOverrides(value) {
+      if (value === undefined || value === null) return {};
+      if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+      const normalized = {};
+      for (const [key, day] of Object.entries(value)) {
+        if (!/^runner-[ab]-w([1-9]|1\d|2[0-3])-d(0|1|3|6)$/.test(key) || /-w23-d6$/.test(key) || !Number.isInteger(day) || day < 0 || day > 6) return null;
+        normalized[key] = day;
+      }
+      return normalized;
+    }
+    function scheduleOverrideKey(profile, weekNumber, slot) { return `${profile}-w${weekNumber}-d${slot}`; }
+    function scheduledDay(profile, weekNumber, slot, preferences, overrides) {
+      if (weekNumber === 23 && slot === 6) return 6;
+      const override = overrides[scheduleOverrideKey(profile, weekNumber, slot)];
+      return override === undefined ? preferences[profile][String(slot)] : override;
+    }
+    function findScheduleConflict(profile, weekNumber, preferences, overrides) {
+      const plan = rawWeeks[weekNumber - 1][profile === "runner-a" ? 0 : 1];
+      const occupied = new Map();
+      for (const slot of runSlots) {
+        if (plan[planIndexBySlot[slot]] <= 0) continue;
+        const day = scheduledDay(profile, weekNumber, slot, preferences, overrides);
+        if (occupied.has(day)) return {day, slots:[occupied.get(day), slot]};
+        occupied.set(day, slot);
+      }
+      return null;
+    }
+    function findAnyScheduleConflict(preferences, overrides) {
+      for (const profile of PROFILE_IDS) {
+        for (let weekNumber = 1; weekNumber <= rawWeeks.length; weekNumber += 1) {
+          const conflict = findScheduleConflict(profile, weekNumber, preferences, overrides);
+          if (conflict) return {profile, weekNumber, ...conflict};
+        }
+      }
+      return null;
+    }
     function freshData() {
       return {
-        schemaVersion: 1,
+        schemaVersion: 2,
         profileLabels: {...DEFAULT_PROFILE_LABELS},
-        logs: {}
+        logs: {},
+        schedulePreferences: defaultSchedulePreferences(),
+        weekOverrides: {}
       };
     }
     function profileLabel(profile) { return data.profileLabels[profile] || DEFAULT_PROFILE_LABELS[profile]; }
@@ -488,7 +595,7 @@
         const saved = localStorage.getItem(STORAGE_KEY);
         if (!saved) return freshData();
         const parsed = JSON.parse(saved);
-        if (!parsed || parsed.schemaVersion !== 1 || typeof parsed.logs !== "object" || parsed.logs === null || Array.isArray(parsed.logs)) return freshData();
+        if (!parsed || ![1,2].includes(parsed.schemaVersion) || typeof parsed.logs !== "object" || parsed.logs === null || Array.isArray(parsed.logs)) return freshData();
         const clean = freshData();
         if (parsed.profileLabels && typeof parsed.profileLabels === "object" && !Array.isArray(parsed.profileLabels)) {
           PROFILE_IDS.forEach((profile) => {
@@ -500,6 +607,14 @@
             clean.logs[key] = {status:value.status, rpe:value.rpe ?? null, completedKm:value.completedKm ?? null, note:value.note || ""};
           }
         });
+        const preferences = normalizeSchedulePreferences(parsed.schedulePreferences);
+        const overrides = normalizeWeekOverrides(parsed.weekOverrides);
+        if (preferences && overrides && !findAnyScheduleConflict(preferences, overrides)) {
+          clean.schedulePreferences = preferences;
+          clean.weekOverrides = overrides;
+        } else {
+          showMessage("El horario guardado tenía un conflicto; se restauraron los días originales. Tus registros se conservaron.");
+        }
         const normalized = JSON.stringify(clean);
         if (saved !== normalized) {
           try {
@@ -592,7 +707,7 @@
       if (dayIndex === 6 && weekNumber === 23) {
         title = "Maratón";
         description = "Carrera de 42,2 km. Solo compite si estás preparado y es apropiado para ti.";
-        detail = "Semana 23: carrera el domingo 16 de mayo de 2027.";
+        detail = "La maratón del domingo 16 de mayo de 2027 tiene fecha fija y no se puede mover.";
       } else if (dayIndex === 6) {
         title = "Tirada larga fácil";
         description = "Fácil, conversación completa y RPE 2–4/10. Tope absoluto: 3 horas.";
@@ -601,7 +716,17 @@
       return {type:"run", km, title, description, detail, trackable:true};
     }
     function expectedRuns(person, weekNumber) {
-      return [0,1,3,6].map((dayIndex) => ({dayIndex, session:makeSession(person,weekNumber,dayIndex)})).filter(({session}) => session.type === "run" && session.km > 0);
+      return runSlots.map((slotId) => ({
+        slotId,
+        dayIndex:scheduledDay(person,weekNumber,slotId,data.schedulePreferences,data.weekOverrides),
+        session:makeSession(person,weekNumber,slotId)
+      })).filter(({session}) => session.type === "run" && session.km > 0);
+    }
+    function sessionsForDay(person, weekNumber, dayIndex) {
+      const entries = expectedRuns(person,weekNumber).filter((entry) => entry.dayIndex === dayIndex).map((entry) => ({...entry, kind:"run"}));
+      if (dayIndex === 2) entries.push({slotId:2, dayIndex, kind:"strength", session:makeSession(person,weekNumber,2)});
+      if (entries.length) return entries;
+      return [{slotId:dayIndex, dayIndex, kind:"rest", session:{type:"rest",km:0,title:"Descanso",description:"Día de descanso.",detail:"Recuperación sin sesión programada.",trackable:false}}];
     }
     function showMessage(message) { $("liveMessage").textContent = message; }
     function escapeHTML(value) {
@@ -617,6 +742,7 @@
       });
       const plan = rawWeeks[weekNumber - 1][profileIndex];
       $("weekTitle").textContent = `Semana ${weekNumber} · ${weekRange(weekNumber)}`;
+      for (const slot of runSlots) $(`preferredDay${slot}`).value = String(data.schedulePreferences[person][String(slot)]);
       const runCount = expectedRuns(person, weekNumber).length;
       $("weekSubtitle").textContent = `${profileLabel(person)} · ${weekNumber === 23 ? "Maratón el domingo 16 de mayo" : `${runCount} días de carrera · miércoles fuerza opcional o descanso`}`;
       $("phaseBadge").textContent = weekPhase(weekNumber);
@@ -624,9 +750,9 @@
       const trainingPeak = Math.max(...rawWeeks.slice(0,22).map((week) => week[profileIndex][4]));
       $("peakInfo").textContent = `${trainingPeak} km`;
       const runSessions = expectedRuns(person, weekNumber);
-      const doneRuns = runSessions.filter(({dayIndex}) => readLog(person,weekNumber,dayIndex)?.status === "done");
+      const doneRuns = runSessions.filter(({slotId}) => readLog(person,weekNumber,slotId)?.status === "done");
       const completedKm = runSessions.reduce((sum, item) => {
-        const log = readLog(person, weekNumber, item.dayIndex);
+        const log = readLog(person, weekNumber, item.slotId);
         if (!log) return sum;
         if (log.completedKm !== null && log.completedKm !== undefined) return sum + log.completedKm;
         return sum + (log.status === "done" ? item.session.km : 0);
@@ -643,33 +769,34 @@
       const filter = statusFilter.value;
       const cards = [];
       weekdays.forEach((dayName, dayIndex) => {
-        const session = makeSession(person, weekNumber, dayIndex);
         const date = new Date(weekStart(weekNumber).getTime() + dayIndex * 86400000);
-        const log = readLog(person, weekNumber, dayIndex);
-        const status = log ? log.status : "pending";
-        if (session.trackable && filter !== "all" && status !== filter) return;
-        const statusText = status === "done" ? "Hecha" : status === "omitted" ? "Omitida" : "Pendiente";
-        const statusClass = status === "done" ? "done" : status === "omitted" ? "omitted" : "";
-        const cardClass = status === "done" ? "done" : status === "omitted" ? "omitted" : "";
-        const kmLabel = session.km > 0 ? `${session.km} km` : session.type === "run" ? "Descanso" : session.type === "strength" ? "Opcional" : "Sin carrera";
-        const logMeta = log ? [log.completedKm !== null && log.completedKm !== undefined ? `${log.completedKm} km realizados` : "", log.rpe ? `RPE ${log.rpe}/10` : ""].filter(Boolean).join(" · ") : "";
         const safeDate = new Intl.DateTimeFormat("es-ES", {day:"numeric", month:"long", year:"numeric", timeZone:"UTC"}).format(date);
-        let action = "";
-        if (session.trackable) {
-          action = `<button type="button" class="button small" data-edit="${dayIndex}" aria-label="Registrar sesión de ${dayName}, ${escapeHTML(safeDate)}">${log ? "Editar registro" : "Registrar"}</button>`;
-        } else if (!session.trackable) {
-          action = `<span class="session-detail">No hay carrera programada.</span>`;
-        }
-        cards.push(`<article class="session-card ${cardClass}" id="session-card-${dayIndex}" role="listitem" aria-labelledby="session-title-${dayIndex}" tabindex="-1">
-          <div class="session-top"><div><h3 id="session-title-${dayIndex}">${dayName} · ${session.title}</h3><p class="session-date">${escapeHTML(safeDate)}</p></div><span class="status ${statusClass}">${statusText}</span></div>
-          <p class="session-km">${kmLabel}</p>
-          <p class="session-description">${session.description}</p>
-          <p class="session-detail">${session.detail}</p>
-          <div class="session-footer"><span class="log-meta">${escapeHTML(logMeta || (log?.note ? "Nota guardada" : ""))}</span>${action}</div>
-        </article>`);
+        sessionsForDay(person,weekNumber,dayIndex).forEach(({slotId,session,kind}) => {
+          const log = kind === "rest" ? null : readLog(person,weekNumber,slotId);
+          const status = log ? log.status : "pending";
+          if (session.trackable && filter !== "all" && status !== filter) return;
+          const statusText = status === "done" ? "Hecha" : status === "omitted" ? "Omitida" : "Pendiente";
+          const statusClass = status === "done" ? "done" : status === "omitted" ? "omitted" : "";
+          const cardClass = status === "done" ? "done" : status === "omitted" ? "omitted" : "";
+          const kmLabel = session.km > 0 ? `${session.km} km` : session.type === "strength" ? "Opcional" : "Descanso";
+          const logMeta = log ? [log.completedKm !== null && log.completedKm !== undefined ? `${log.completedKm} km realizados` : "", log.rpe ? `RPE ${log.rpe}/10` : ""].filter(Boolean).join(" · ") : "";
+          const cardId = `session-card-${dayIndex}-${slotId}`;
+          const titleId = `session-title-${dayIndex}-${slotId}`;
+          const actions = session.trackable
+            ? `<div class="session-actions"><button type="button" class="button small" data-edit="${slotId}" data-display-day="${dayIndex}" aria-label="${log ? "Editar registro" : "Registrar"}: ${escapeHTML(session.title)}, ${dayName}, ${escapeHTML(safeDate)}">${log ? "Editar registro" : "Registrar"}</button>${kind === "run" && !(weekNumber === 23 && slotId === 6) ? `<button type="button" class="button small secondary" data-move="${slotId}" aria-label="Mover ${escapeHTML(session.title)} esta semana">${data.weekOverrides[scheduleOverrideKey(person,weekNumber,slotId)] === undefined ? "Mover esta semana" : "Cambiar día"}</button>` : ""}</div>`
+            : `<span class="session-detail">No hay carrera programada.</span>`;
+          cards.push(`<article class="session-card ${cardClass}" id="${cardId}" role="listitem" aria-labelledby="${titleId}" tabindex="-1">
+            <div class="session-top"><div><h3 id="${titleId}">${dayName} · ${session.title}</h3><p class="session-date">${escapeHTML(safeDate)}</p></div><span class="status ${statusClass}">${statusText}</span></div>
+            <p class="session-km">${kmLabel}</p>
+            <p class="session-description">${session.description}</p>
+            <p class="session-detail">${session.detail}</p>
+            <div class="session-footer"><span class="log-meta">${escapeHTML(logMeta || (log?.note ? "Nota guardada" : ""))}</span>${actions}</div>
+          </article>`);
+        });
       });
       grid.innerHTML = cards.length ? cards.join("") : `<div class="no-results" role="listitem">No hay sesiones que coincidan con este filtro.</div>`;
-      grid.querySelectorAll("[data-edit]").forEach((button) => button.addEventListener("click", () => openLog(Number(button.dataset.edit))));
+      grid.querySelectorAll("[data-edit]").forEach((button) => button.addEventListener("click", () => openLog(Number(button.dataset.edit),Number(button.dataset.displayDay))));
+      grid.querySelectorAll("[data-move]").forEach((button) => button.addEventListener("click", () => openMove(Number(button.dataset.move))));
     }
     function monthKey(date) { return `${date.getUTCFullYear()}-${date.getUTCMonth()}`; }
     function dateKey(date) { return `${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()}`; }
@@ -698,15 +825,22 @@
         const weekNumber = Math.floor(offset / 7) + 1;
         const dayIndex = (date.getUTCDay() + 6) % 7;
         const person = personSelect.value;
-        const session = inPlan ? makeSession(person, weekNumber, dayIndex) : null;
-        const log = inPlan && session.trackable ? readLog(person, weekNumber, dayIndex) : null;
+        const items = inPlan ? sessionsForDay(person,weekNumber,dayIndex) : [];
         const selected = dateKey(date) === dateKey(selectedCalendarDate);
         const isToday = dateKey(date) === todayKey;
-        const type = !inPlan ? "" : session.type === "strength" ? "strength" : session.type === "run" && dayIndex === 1 && session.title.includes("Calidad") ? "quality" : session.type === "run" ? "run" : "rest";
-        const marker = type ? `<i class="calendar-mark ${type}" aria-hidden="true"></i>` : "";
-        const state = log?.status === "done" ? '<span class="calendar-status done" aria-hidden="true">✓</span>' : log?.status === "omitted" ? '<span class="calendar-status omitted" aria-hidden="true">!</span>' : "";
+        const marker = items.map(({session}) => {
+          const type = session.type === "strength" ? "strength" : session.type === "run" && session.title.includes("Calidad") ? "quality" : session.type === "run" ? "run" : "rest";
+          return `<i class="calendar-mark ${type}" aria-hidden="true"></i>`;
+        }).join("");
+        const state = items.map(({slotId,kind}) => {
+          const log = kind === "rest" ? null : readLog(person,weekNumber,slotId);
+          return log?.status === "done" ? '<span class="calendar-status done" aria-hidden="true">✓</span>' : log?.status === "omitted" ? '<span class="calendar-status omitted" aria-hidden="true">!</span>' : "";
+        }).join("");
         const dateLabel = new Intl.DateTimeFormat("es-ES", {weekday:"long", day:"numeric", month:"long", year:"numeric", timeZone:"UTC"}).format(date);
-        const info = !inPlan ? "Fuera del calendario del plan" : `${session.title}${session.km > 0 ? `, ${session.km} km` : ""}${session.type === "strength" ? ", opcional" : ""}${log ? `, ${log.status === "done" ? "hecha" : "omitida"}` : ""}`;
+        const info = !inPlan ? "Fuera del calendario del plan" : items.map(({slotId,session,kind}) => {
+          const log = kind === "rest" ? null : readLog(person,weekNumber,slotId);
+          return `${session.title}${session.km > 0 ? `, ${session.km} km` : ""}${session.type === "strength" ? ", opcional" : ""}${log ? `, ${log.status === "done" ? "hecha" : "omitida"}` : ""}`;
+        }).join("; ");
         const classes = ["calendar-day", inPlan ? "has-plan" : "", selected ? "is-selected" : "", isToday ? "is-today" : ""].filter(Boolean).join(" ");
         cells.push(`<button type="button" class="${classes}" data-calendar-date="${date.toISOString()}" aria-label="${escapeHTML(`${dateLabel}. ${info}`)}" aria-pressed="${selected}"${isToday ? ' aria-current="date"' : ""}${inPlan ? "" : " disabled"}><span class="calendar-date">${day}</span><span class="calendar-markers">${marker}${state}</span></button>`);
       }
@@ -722,19 +856,19 @@
         weekSelect.value = String(weekNumber);
         statusFilter.value = "all";
         render();
-        const target = $(`session-card-${dayIndex}`);
+        const target = grid.querySelector(`[id^="session-card-${dayIndex}-"]`);
         target?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"center"});
         target?.focus({preventScroll:true});
       }));
     }
-    function openLog(dayIndex) {
+    function openLog(slotId, dayIndex) {
       const person = personSelect.value;
-      activeSession = {person, weekNumber:Number(weekSelect.value), dayIndex};
+      activeSession = {person, weekNumber:Number(weekSelect.value), slotId, dayIndex};
       const date = new Date(weekStart(activeSession.weekNumber).getTime() + dayIndex * 86400000);
-      const session = makeSession(person, activeSession.weekNumber, dayIndex);
+      const session = makeSession(person, activeSession.weekNumber, slotId);
       $("dialogTitle").textContent = `${weekdays[dayIndex]} · ${session.title}`;
       $("dialogSubtitle").textContent = `${profileLabel(person)} · Semana ${activeSession.weekNumber} · ${formatDate(date)} · ${session.km || 0} km`;
-      const log = readLog(person, activeSession.weekNumber, dayIndex);
+      const log = readLog(person, activeSession.weekNumber, slotId);
       $("actualKmSection").hidden = session.type !== "run";
       $("logStatus").value = log?.status || "done";
       $("logRpe").value = log?.rpe ?? "";
@@ -742,6 +876,45 @@
       $("logNote").value = log?.note || "";
       dialog.showModal();
       $("logStatus").focus();
+    }
+    let activeMove = null;
+    function openMove(slotId) {
+      const person = personSelect.value;
+      const weekNumber = Number(weekSelect.value);
+      if (weekNumber === 23 && slotId === 6) return;
+      const entry = expectedRuns(person,weekNumber).find((item) => item.slotId === slotId);
+      if (!entry) return;
+      activeMove = {person,weekNumber,slotId};
+      $("moveDialogTitle").textContent = `Mover: ${entry.session.title}`;
+      $("moveDialogHelp").textContent = `${profileLabel(person)} · Semana ${weekNumber}. El registro seguirá unido a este entrenamiento.`;
+      $("moveTargetDay").value = String(entry.dayIndex);
+      $("moveFeedback").textContent = "";
+      $("moveFeedback").removeAttribute("data-state");
+      $("resetWeekMove").hidden = data.weekOverrides[scheduleOverrideKey(person,weekNumber,slotId)] === undefined;
+      $("moveDialog").showModal();
+      $("moveTargetDay").focus();
+    }
+    function closeMoveDialog() { $("moveDialog").close(); activeMove = null; }
+    function saveWeekMove(targetDay) {
+      if (!activeMove) return;
+      const {person,weekNumber,slotId} = activeMove;
+      const nextOverrides = {...data.weekOverrides};
+      const key = scheduleOverrideKey(person,weekNumber,slotId);
+      if (targetDay === data.schedulePreferences[person][String(slotId)]) delete nextOverrides[key];
+      else nextOverrides[key] = targetDay;
+      const conflict = findScheduleConflict(person,weekNumber,data.schedulePreferences,nextOverrides);
+      if (conflict) {
+        $("moveFeedback").dataset.state = "error";
+        $("moveFeedback").textContent = `Conflicto: ya hay otra carrera el ${weekdays[targetDay].toLowerCase()}. Elige otro día.`;
+        return;
+      }
+      if (saveData({...data,weekOverrides:nextOverrides})) {
+        selectedCalendarDate = new Date(weekStart(weekNumber).getTime() + targetDay * 86400000);
+        calendarMonth = new Date(Date.UTC(selectedCalendarDate.getUTCFullYear(),selectedCalendarDate.getUTCMonth(),1));
+        closeMoveDialog();
+        render();
+        showMessage(`Sesión movida al ${weekdays[targetDay].toLowerCase()} de esta semana. Su registro se conserva.`);
+      }
     }
     function closeDialog() { dialog.close(); activeSession = null; }
     weekSelect.addEventListener("change", () => {
@@ -796,6 +969,52 @@
         showMessage(`${feedback} No se incluirá en la copia JSON.`);
       }
     });
+    $("scheduleForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const profile = personSelect.value;
+      const pattern = Object.fromEntries(runSlots.map((slot) => [String(slot), Number($(`preferredDay${slot}`).value)]));
+      const nextPreferences = {...data.schedulePreferences,[profile]:pattern};
+      const normalized = normalizeSchedulePreferences(nextPreferences);
+      if (!normalized) {
+        $("scheduleFeedback").dataset.state = "error";
+        $("scheduleFeedback").textContent = "Cada tipo de sesión necesita un día distinto.";
+        return;
+      }
+      const conflict = findAnyScheduleConflict(normalized,data.weekOverrides);
+      if (conflict) {
+        $("scheduleFeedback").dataset.state = "error";
+        $("scheduleFeedback").textContent = `Conflicto en la semana ${conflict.weekNumber}: ya hay dos carreras el ${weekdays[conflict.day].toLowerCase()}. Ajusta los días o ese cambio semanal.`;
+        return;
+      }
+      if (saveData({...data,schedulePreferences:normalized})) {
+        render();
+        $("scheduleFeedback").dataset.state = "success";
+        $("scheduleFeedback").textContent = "Días habituales guardados solo para este perfil.";
+        showMessage("Días habituales actualizados. Los cambios puntuales de semana se conservan.");
+      }
+    });
+    $("resetScheduleButton").addEventListener("click", () => {
+      const profile = personSelect.value;
+      if (!window.confirm(`Restablecer el horario original de ${profileLabel(profile)} y quitar sus cambios puntuales de todas las semanas?`)) return;
+      const preferences = {...data.schedulePreferences,[profile]:defaultSchedulePreferences()[profile]};
+      const overrides = Object.fromEntries(Object.entries(data.weekOverrides).filter(([key]) => !key.startsWith(`${profile}-`)));
+      if (saveData({...data,schedulePreferences:preferences,weekOverrides:overrides})) {
+        render();
+        $("scheduleFeedback").dataset.state = "success";
+        $("scheduleFeedback").textContent = "Horario original restaurado para este perfil.";
+        showMessage(`Horario original restaurado para ${profileLabel(profile)}.`);
+      }
+    });
+    $("moveForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      saveWeekMove(Number($("moveTargetDay").value));
+    });
+    $("resetWeekMove").addEventListener("click", () => {
+      if (activeMove) saveWeekMove(data.schedulePreferences[activeMove.person][String(activeMove.slotId)]);
+    });
+    $("closeMoveDialog").addEventListener("click", closeMoveDialog);
+    $("cancelMoveDialog").addEventListener("click", closeMoveDialog);
+    $("moveDialog").addEventListener("click", (event) => { if (event.target === $("moveDialog")) closeMoveDialog(); });
     $("closeDialog").addEventListener("click", closeDialog);
     $("cancelDialog").addEventListener("click", closeDialog);
     dialog.addEventListener("click", (event) => { if (event.target === dialog) closeDialog(); });
@@ -812,7 +1031,7 @@
         showMessage("Revisa los valores: distancia 0–100 km y RPE 1–10.");
         return;
       }
-      const key = logKey(activeSession.person, activeSession.weekNumber, activeSession.dayIndex);
+      const key = logKey(activeSession.person, activeSession.weekNumber, activeSession.slotId);
       const next = {...data, logs:{...data.logs}};
       if (status === "pending") delete next.logs[key];
       else next.logs[key] = {status, rpe, completedKm, note};
@@ -824,8 +1043,8 @@
       }
     });
     $("exportButton").addEventListener("click", () => {
-      const exportData = {schemaVersion:1, logs:data.logs};
-      const blob = new Blob([JSON.stringify({app:"maraton-plan-local-public", schemaVersion:1, exportedAt:new Date().toISOString(), data:exportData}, null, 2)], {type:"application/json"});
+      const exportData = {schemaVersion:2, logs:data.logs, schedulePreferences:data.schedulePreferences, weekOverrides:data.weekOverrides};
+      const blob = new Blob([JSON.stringify({app:"maraton-plan-local-public", schemaVersion:2, exportedAt:new Date().toISOString(), data:exportData}, null, 2)], {type:"application/json"});
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
@@ -842,7 +1061,7 @@
       try {
         const parsed = JSON.parse(await file.text());
         const incoming = parsed?.data;
-        if (parsed?.app !== "maraton-plan-local-public" || parsed?.schemaVersion !== 1 || !incoming || incoming.schemaVersion !== 1 || typeof incoming.logs !== "object" || incoming.logs === null || Array.isArray(incoming.logs)) {
+        if (parsed?.app !== "maraton-plan-local-public" || ![1,2].includes(parsed?.schemaVersion) || !incoming || ![1,2].includes(incoming.schemaVersion) || typeof incoming.logs !== "object" || incoming.logs === null || Array.isArray(incoming.logs)) {
           throw new Error("Formato de copia no reconocido.");
         }
         const logs = {};
@@ -850,8 +1069,13 @@
           if (!/^runner-[ab]-w([1-9]|1\d|2[0-3])-d[0-6]$/.test(key) || !validLog(value)) throw new Error("El archivo contiene un registro no válido.");
           logs[key] = {status:value.status, rpe:value.rpe ?? null, completedKm:value.completedKm ?? null, note:value.note || ""};
         }
-        if (!window.confirm("Importar reemplazará los registros de este dispositivo y conservará las etiquetas locales. ¿Quieres continuar?")) return;
-        if (saveData({...data, logs})) {
+        const preferences = incoming.schedulePreferences === undefined ? data.schedulePreferences : normalizeSchedulePreferences(incoming.schedulePreferences);
+        const overrides = incoming.weekOverrides === undefined ? data.weekOverrides : normalizeWeekOverrides(incoming.weekOverrides);
+        if (!preferences || !overrides) throw new Error("La copia contiene preferencias de días no válidas.");
+        const conflict = findAnyScheduleConflict(preferences,overrides);
+        if (conflict) throw new Error(`La copia tiene un conflicto en la semana ${conflict.weekNumber}: dos carreras coinciden el ${weekdays[conflict.day].toLowerCase()}.`);
+        if (!window.confirm("Importar reemplazará los registros y horarios de este dispositivo; conservará las etiquetas locales. ¿Quieres continuar?")) return;
+        if (saveData({...data, logs, schedulePreferences:preferences, weekOverrides:overrides})) {
           render();
           showMessage("Copia importada en este dispositivo.");
         }
@@ -892,6 +1116,10 @@
       });
     }
 
+    for (const slot of runSlots) {
+      $(`preferredDay${slot}`).innerHTML = weekdays.map((day,index) => `<option value="${index}">${day}</option>`).join("");
+    }
+    $("moveTargetDay").innerHTML = weekdays.map((day,index) => `<option value="${index}">${day}</option>`).join("");
     for (let weekNumber = 1; weekNumber <= rawWeeks.length; weekNumber += 1) {
       const option = document.createElement("option");
       option.value = String(weekNumber);
