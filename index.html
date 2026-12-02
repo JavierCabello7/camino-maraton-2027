@@ -81,10 +81,6 @@
     .stat { border-radius: 12px; background: #f1f5f0; padding: 10px 12px; }
     .stat strong { display: block; font-size: 1.25rem; line-height: 1.3; }
     .stat span { color: var(--muted); font-size: .8rem; }
-    .gate { margin: 16px 0 0; padding: 13px; border-radius: 12px; border: 1px solid #d6aa59; background: #fff8e9; }
-    .gate label { display: flex; gap: 11px; align-items: flex-start; font-weight: 650; }
-    .gate input { flex: 0 0 auto; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--green); }
-    .gate small { display: block; margin: 8px 0 0 33px; color: #63430a; }
     .sessions-heading { display: flex; justify-content: space-between; align-items: end; gap: 10px; margin: 24px 0 10px; }
     .sessions-heading h2 { margin: 0; font-size: 1.3rem; }
     .sessions-heading p { margin: 0; color: var(--muted); font-size: .9rem; }
@@ -92,19 +88,17 @@
     .session-card { min-width: 0; border: 1px solid var(--line); background: var(--card); border-radius: 15px; padding: 15px; }
     .session-card.done { border-color: #75a78b; background: #f5fbf6; }
     .session-card.omitted { border-color: #d4ae7b; background: #fffbf2; }
-    .session-card.locked { border-color: #d6aa59; background: #fffaf0; }
     .session-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
     .session-top h3 { margin: 0; font-size: 1.03rem; }
     .session-date { margin: 3px 0 0; color: var(--muted); font-size: .86rem; }
     .status { flex: 0 0 auto; border-radius: 999px; padding: 4px 9px; font-size: .75rem; font-weight: 800; background: #edf0ed; color: #34443b; }
     .status.done { background: #d9efdf; color: #174e38; }
     .status.omitted { background: #f9e8c9; color: #654209; }
-    .status.locked { background: #fff0c8; color: #624300; }
     .session-km { margin: 13px 0 5px; font-weight: 800; font-size: 1.5rem; letter-spacing: -.03em; }
     .session-description { min-height: 45px; margin: 0; color: #354940; }
     .session-detail { color: var(--muted); font-size: .88rem; margin: 7px 0 0; }
-    .session-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 13px; }
-    .log-meta { min-height: 22px; color: var(--muted); font-size: .82rem; }
+    .session-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 13px; }
+    .log-meta { min-width: 0; min-height: 22px; color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
     .no-results { grid-column: 1 / -1; padding: 20px; text-align: center; background: white; border: 1px dashed #9aaba1; border-radius: 14px; }
     details { margin-top: 22px; border: 1px solid var(--line); background: var(--card); border-radius: var(--radius); overflow: hidden; }
     summary { cursor: pointer; padding: 16px 18px; font-size: 1.05rem; font-weight: 800; }
@@ -168,12 +162,12 @@
   <main class="wrap">
     <p class="privacy-note"><strong>Privacidad:</strong> los registros se guardan solo en este navegador y dispositivo. No hay cuenta ni sincronización entre teléfonos. Usa Exportar e Importar JSON para pasar una copia manualmente; ese archivo puede contener notas personales.</p>
 
-    <section id="clearanceAlert" class="alert" aria-labelledby="clearanceAlertTitle">
-      <h2 id="clearanceAlertTitle">Recordatorio general antes de seguir el plan</h2>
-      <p>Esta es una propuesta de entrenamiento, no una valoración individual. Sigue las indicaciones de profesionales y obtén autorización antes de iniciar o aumentar la carga cuando así te lo hayan indicado. Si el plan no se ajusta a tu situación, no lo sigas sin consultarlo.</p>
+    <section id="safetyNote" class="alert" aria-labelledby="safetyNoteTitle">
+      <h2 id="safetyNoteTitle">Seguridad y uso responsable</h2>
+      <p>Este plan es una propuesta general, no una valoración individual. Si tienes dudas antes de empezar o aumentar la carga, consulta con un profesional sanitario y sigue las indicaciones que ya tengas. Si aparecen síntomas preocupantes durante el ejercicio, detente y busca orientación profesional. No recuperes sesiones perdidas ni comprimas semanas.</p>
     </section>
 
-    <div class="toolbar" aria-label="Controles del plan">
+    <div class="toolbar" role="group" aria-label="Controles del plan">
       <div class="field">
         <label for="personSelect">Plan de</label>
         <select id="personSelect">
@@ -220,13 +214,6 @@
         <div class="stat"><strong id="completedKm">—</strong><span>km marcados como hechos</span></div>
         <div class="stat"><strong id="peakInfo">—</strong><span>pico semanal del plan</span></div>
       </div>
-      <div id="clearanceControl" class="gate">
-        <label for="clearanceCheckbox">
-          <input id="clearanceCheckbox" type="checkbox">
-          <span>He revisado si necesito autorización profesional y, cuando se me ha indicado, ya la tengo.</span>
-        </label>
-        <small>Esta confirmación genérica se guarda solo en este dispositivo; la app no verifica ni sustituye las indicaciones profesionales. Sin marcarla, las sesiones de carrera permanecen bloqueadas para este perfil.</small>
-      </div>
     </section>
 
     <div class="sessions-heading">
@@ -241,7 +228,7 @@
         </select>
       </div>
     </div>
-    <div class="session-grid" id="sessionGrid" aria-live="polite"></div>
+    <div class="session-grid" id="sessionGrid" role="list" aria-label="Sesiones de la semana"></div>
     <p id="liveMessage" role="status" aria-live="polite"></p>
 
     <details>
@@ -285,7 +272,7 @@
     <footer>Plan orientativo e individualizado por persona. Los kilómetros semanales incluyen únicamente las sesiones de carrera; la carrera de 42,2 km de la semana 23 está incluida en el total de esa semana. Para instalar como PWA se necesita HTTPS; esta copia no está alojada.</footer>
   </main>
 
-  <dialog id="logDialog" aria-labelledby="dialogTitle">
+  <dialog id="logDialog" aria-labelledby="dialogTitle" aria-describedby="dialogSubtitle">
     <form id="logForm" class="dialog-inner">
       <div class="dialog-head">
         <div>
@@ -314,7 +301,7 @@
       </div>
       <div class="dialog-section">
         <label for="logNote">Nota (opcional)</label>
-        <textarea id="logNote" maxlength="500" placeholder="Sensaciones, contexto o distancia realmente completada"></textarea>
+        <textarea id="logNote" maxlength="500" placeholder="Contexto del entrenamiento o distancia real"></textarea>
       </div>
       <div class="dialog-actions">
         <button type="submit" class="button">Guardar registro</button>
@@ -383,7 +370,6 @@
       return {
         schemaVersion: 1,
         profileLabels: {...DEFAULT_PROFILE_LABELS},
-        clearances: {"runner-a":false,"runner-b":false},
         logs: {}
       };
     }
@@ -408,12 +394,19 @@
             if (validProfileLabel(parsed.profileLabels[profile])) clean.profileLabels[profile] = parsed.profileLabels[profile].trim();
           });
         }
-        if (parsed.clearances && typeof parsed.clearances === "object" && !Array.isArray(parsed.clearances)) {
-          PROFILE_IDS.forEach((profile) => { clean.clearances[profile] = parsed.clearances[profile] === true; });
-        }
         Object.entries(parsed.logs).forEach(([key, value]) => {
-          if (validLog(value) && /^runner-[ab]-w([1-9]|1\d|2[0-3])-d[0-6]$/.test(key)) clean.logs[key] = value;
+          if (validLog(value) && /^runner-[ab]-w([1-9]|1\d|2[0-3])-d[0-6]$/.test(key)) {
+            clean.logs[key] = {status:value.status, rpe:value.rpe ?? null, completedKm:value.completedKm ?? null, note:value.note || ""};
+          }
         });
+        const normalized = JSON.stringify(clean);
+        if (saved !== normalized) {
+          try {
+            localStorage.setItem(STORAGE_KEY, normalized);
+          } catch (error) {
+            showMessage("No se pudieron actualizar los datos locales antiguos; tus registros actuales siguen disponibles.");
+          }
+        }
         return clean;
       } catch (error) {
         return freshData();
@@ -517,7 +510,6 @@
       const person = personSelect.value;
       const weekNumber = Number(weekSelect.value);
       const profileIndex = person === "runner-a" ? 0 : 1;
-      $("clearanceCheckbox").checked = data.clearances[person];
       $("profileLabelInput").value = profileLabel(person);
       PROFILE_IDS.forEach((profile) => {
         personSelect.querySelector(`option[value="${profile}"]`).textContent = profileLabel(profile);
@@ -547,7 +539,6 @@
     }
     function renderSessions(person, weekNumber) {
       const filter = statusFilter.value;
-      const clearanceLocked = !data.clearances[person];
       const cards = [];
       weekdays.forEach((dayName, dayIndex) => {
         const session = makeSession(person, weekNumber, dayIndex);
@@ -555,22 +546,19 @@
         const log = readLog(person, weekNumber, dayIndex);
         const status = log ? log.status : "pending";
         if (session.trackable && filter !== "all" && status !== filter) return;
-        const locked = session.type === "run" && clearanceLocked;
-        const statusText = locked ? "Bloqueada" : status === "done" ? "Hecha" : status === "omitted" ? "Omitida" : "Pendiente";
-        const statusClass = locked ? "locked" : status === "done" ? "done" : status === "omitted" ? "omitted" : "";
-        const cardClass = locked ? "locked" : status === "done" ? "done" : status === "omitted" ? "omitted" : "";
+        const statusText = status === "done" ? "Hecha" : status === "omitted" ? "Omitida" : "Pendiente";
+        const statusClass = status === "done" ? "done" : status === "omitted" ? "omitted" : "";
+        const cardClass = status === "done" ? "done" : status === "omitted" ? "omitted" : "";
         const kmLabel = session.km > 0 ? `${session.km} km` : session.type === "run" ? "Descanso" : session.type === "strength" ? "Opcional" : "Sin carrera";
         const logMeta = log ? [log.completedKm !== null && log.completedKm !== undefined ? `${log.completedKm} km realizados` : "", log.rpe ? `RPE ${log.rpe}/10` : ""].filter(Boolean).join(" · ") : "";
         const safeDate = new Intl.DateTimeFormat("es-ES", {day:"numeric", month:"long", year:"numeric", timeZone:"UTC"}).format(date);
         let action = "";
-        if (session.trackable && !locked) {
+        if (session.trackable) {
           action = `<button type="button" class="button small" data-edit="${dayIndex}" aria-label="Registrar sesión de ${dayName}, ${escapeHTML(safeDate)}">${log ? "Editar registro" : "Registrar"}</button>`;
-        } else if (locked) {
-          action = `<span class="session-detail"><strong>Bloqueada:</strong> confirma la autorización profesional cuando aplique.</span>`;
         } else if (!session.trackable) {
           action = `<span class="session-detail">No hay carrera programada.</span>`;
         }
-        cards.push(`<article class="session-card ${cardClass}">
+        cards.push(`<article class="session-card ${cardClass}" role="listitem">
           <div class="session-top"><div><h3>${dayName} · ${session.title}</h3><p class="session-date">${escapeHTML(safeDate)}</p></div><span class="status ${statusClass}">${statusText}</span></div>
           <p class="session-km">${kmLabel}</p>
           <p class="session-description">${session.description}</p>
@@ -578,15 +566,11 @@
           <div class="session-footer"><span class="log-meta">${escapeHTML(logMeta || (log?.note ? "Nota guardada" : ""))}</span>${action}</div>
         </article>`);
       });
-      grid.innerHTML = cards.length ? cards.join("") : `<div class="no-results">No hay sesiones que coincidan con este filtro.</div>`;
+      grid.innerHTML = cards.length ? cards.join("") : `<div class="no-results" role="listitem">No hay sesiones que coincidan con este filtro.</div>`;
       grid.querySelectorAll("[data-edit]").forEach((button) => button.addEventListener("click", () => openLog(Number(button.dataset.edit))));
     }
     function openLog(dayIndex) {
       const person = personSelect.value;
-      if (makeSession(person, Number(weekSelect.value), dayIndex).type === "run" && !data.clearances[person]) {
-        showMessage("Carrera bloqueada hasta confirmar la autorización profesional cuando aplique.");
-        return;
-      }
       activeSession = {person, weekNumber:Number(weekSelect.value), dayIndex};
       const date = new Date(weekStart(activeSession.weekNumber).getTime() + dayIndex * 86400000);
       const session = makeSession(person, activeSession.weekNumber, dayIndex);
@@ -605,16 +589,6 @@
     weekSelect.addEventListener("change", render);
     personSelect.addEventListener("change", render);
     statusFilter.addEventListener("change", render);
-    $("clearanceCheckbox").addEventListener("change", (event) => {
-      const person = personSelect.value;
-      const next = {...data, clearances:{...data.clearances,[person]:event.target.checked}};
-      if (saveData(next)) {
-        showMessage(event.target.checked ? "Confirmación local guardada para este perfil." : "Las sesiones de carrera vuelven a quedar bloqueadas para este perfil.");
-        render();
-      } else {
-        event.target.checked = data.clearances[person];
-      }
-    });
     $("saveProfileLabel").addEventListener("click", () => {
       const person = personSelect.value;
       const label = $("profileLabelInput").value.trim().replace(/\s+/g," ");
@@ -661,14 +635,14 @@
       }
     });
     $("exportButton").addEventListener("click", () => {
-      const exportData = {schemaVersion:1, clearances:{...data.clearances}, logs:data.logs};
+      const exportData = {schemaVersion:1, logs:data.logs};
       const blob = new Blob([JSON.stringify({app:"maraton-plan-local-public", schemaVersion:1, exportedAt:new Date().toISOString(), data:exportData}, null, 2)], {type:"application/json"});
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
       link.download = "registros-plan-local.json";
       link.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       showMessage("Copia JSON exportada. Guárdala de forma privada: puede incluir notas personales.");
     });
     $("importButton").addEventListener("click", () => $("importFile").click());
@@ -679,21 +653,16 @@
       try {
         const parsed = JSON.parse(await file.text());
         const incoming = parsed?.data;
-        if (parsed?.app !== "maraton-plan-local-public" || parsed?.schemaVersion !== 1 || !incoming || incoming.schemaVersion !== 1 || typeof incoming.logs !== "object" || incoming.logs === null || Array.isArray(incoming.logs) || typeof incoming.clearances !== "object" || incoming.clearances === null || Array.isArray(incoming.clearances)) {
+        if (parsed?.app !== "maraton-plan-local-public" || parsed?.schemaVersion !== 1 || !incoming || incoming.schemaVersion !== 1 || typeof incoming.logs !== "object" || incoming.logs === null || Array.isArray(incoming.logs)) {
           throw new Error("Formato de copia no reconocido.");
-        }
-        const clearances = {};
-        for (const profile of PROFILE_IDS) {
-          if (typeof incoming.clearances[profile] !== "boolean") throw new Error("El archivo contiene una confirmación de seguridad no válida.");
-          clearances[profile] = incoming.clearances[profile];
         }
         const logs = {};
         for (const [key, value] of Object.entries(incoming.logs)) {
           if (!/^runner-[ab]-w([1-9]|1\d|2[0-3])-d[0-6]$/.test(key) || !validLog(value)) throw new Error("El archivo contiene un registro no válido.");
           logs[key] = {status:value.status, rpe:value.rpe ?? null, completedKm:value.completedKm ?? null, note:value.note || ""};
         }
-        if (!window.confirm("Importar reemplazará los registros y confirmaciones de este dispositivo, pero conservará las etiquetas locales. ¿Quieres continuar?")) return;
-        if (saveData({...data, clearances, logs})) {
+        if (!window.confirm("Importar reemplazará los registros de este dispositivo y conservará las etiquetas locales. ¿Quieres continuar?")) return;
+        if (saveData({...data, logs})) {
           render();
           showMessage("Copia importada en este dispositivo.");
         }
