@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153d35">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Camino maratón">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <title>Camino a la maratón · 16 mayo 2027</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172923;
+      --muted: #52635c;
+      --paper: #f5f7f2;
+      --card: #fff;
+      --line: #d7e0d9;
+      --green: #155e4b;
+      --green-dark: #104537;
+      --green-pale: #e6f3eb;
+      --amber: #704300;
+      --amber-pale: #fff3d4;
+      --red: #8c2828;
+      --red-pale: #fff0ed;
+      --blue: #244b70;
+      --blue-pale: #eef5fc;
+      --radius: 18px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); line-height: 1.5; }
+    button, select, input, textarea { font: inherit; }
+    button, select, input[type="checkbox"] { cursor: pointer; }
+    button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible, a:focus-visible {
+      outline: 3px solid #2877b7;
+      outline-offset: 3px;
+    }
+    .wrap { width: min(1120px, 100% - 32px); margin: 0 auto; }
+    .hero { color: #fff; background: var(--green-dark); padding: 28px 0 32px; }
+    .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+    .eyebrow { margin: 0 0 6px; color: #d8eee4; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; font-size: .78rem; }
+    h1 { margin: 0; max-width: 720px; font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.08; letter-spacing: -.035em; }
+    .hero-copy { max-width: 720px; margin: 14px 0 0; color: #e8f4ee; }
+    .hero-badge { flex: 0 0 auto; border: 1px solid #87b6a2; border-radius: 999px; padding: 8px 13px; font-weight: 700; font-size: .86rem; }
+    main { padding: 22px 0 48px; }
+    .privacy-note { margin: 0 0 18px; border-left: 4px solid #457d68; background: #e9f1eb; padding: 12px 14px; border-radius: 8px; color: #244437; }
+    .alert { padding: 15px 16px; border: 1px solid #e6be65; border-radius: 14px; background: var(--amber-pale); color: #503300; margin: 0 0 18px; }
+    .alert h2 { font-size: 1.05rem; margin: 0 0 5px; }
+    .alert p { margin: 0; }
+    .alert strong { color: #402900; }
+    .toolbar { display: grid; grid-template-columns: minmax(190px, 1fr) minmax(210px, 1.3fr) auto; gap: 12px; align-items: end; margin: 18px 0; }
+    .field label, .field-label { display: block; font-size: .86rem; font-weight: 750; margin: 0 0 5px; }
+    select, input[type="text"], input[type="number"], textarea, input[type="file"] {
+      width: 100%; min-height: 46px; border: 1px solid #9aaba1; border-radius: 10px; background: #fff; color: var(--ink); padding: 9px 11px;
+    }
+    .toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+    .profile-editor { margin: 0 0 16px; max-width: 620px; }
+    .profile-edit-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+    .profile-edit-row input { min-height: 44px; border: 1px solid #9aaba1; border-radius: 10px; padding: 9px 11px; color: var(--ink); background: white; }
+    .button { min-height: 44px; padding: 9px 14px; border: 1px solid var(--green); border-radius: 10px; background: var(--green); color: white; font-weight: 750; text-align: center; }
+    .button:hover { background: var(--green-dark); }
+    .button.secondary { color: var(--green-dark); background: white; }
+    .button.secondary:hover { background: #edf5ef; }
+    .button.small { min-height: 40px; padding: 7px 11px; }
+    .button[hidden] { display: none; }
+    .week-summary { border: 1px solid var(--line); background: var(--card); padding: 18px; border-radius: var(--radius); box-shadow: 0 3px 14px #1838290b; }
+    .summary-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+    .summary-head h2 { font-size: 1.25rem; line-height: 1.25; margin: 0; }
+    .summary-head p { color: var(--muted); margin: 4px 0 0; }
+    .phase { display: inline-flex; align-items: center; min-height: 30px; border-radius: 999px; padding: 4px 10px; background: var(--green-pale); color: #174e38; font-size: .81rem; font-weight: 750; white-space: nowrap; }
+    .progress-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; margin-top: 16px; font-size: .9rem; }
+    .progress-row strong { text-align: right; }
+    progress { width: 100%; height: 12px; grid-column: 1 / -1; accent-color: var(--green); }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .stat { border-radius: 12px; background: #f1f5f0; padding: 10px 12px; }
+    .stat strong { display: block; font-size: 1.25rem; line-height: 1.3; }
+    .stat span { color: var(--muted); font-size: .8rem; }
+    .gate { margin: 16px 0 0; padding: 13px; border-radius: 12px; border: 1px solid #d6aa59; background: #fff8e9; }
+    .gate label { display: flex; gap: 11px; align-items: flex-start; font-weight: 650; }
+    .gate input { flex: 0 0 auto; width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--green); }
+    .gate small { display: block; margin: 8px 0 0 33px; color: #63430a; }
+    .sessions-heading { display: flex; justify-content: space-between; align-items: end; gap: 10px; margin: 24px 0 10px; }
+    .sessions-heading h2 { margin: 0; font-size: 1.3rem; }
+    .sessions-heading p { margin: 0; color: var(--muted); font-size: .9rem; }
+    .session-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .session-card { min-width: 0; border: 1px solid var(--line); background: var(--card); border-radius: 15px; padding: 15px; }
+    .session-card.done { border-color: #75a78b; background: #f5fbf6; }
+    .session-card.omitted { border-color: #d4ae7b; background: #fffbf2; }
+    .session-card.locked { border-color: #d6aa59; background: #fffaf0; }
+    .session-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+    .session-top h3 { margin: 0; font-size: 1.03rem; }
+    .session-date { margin: 3px 0 0; color: var(--muted); font-size: .86rem; }
+    .status { flex: 0 0 auto; border-radius: 999px; padding: 4px 9px; font-size: .75rem; font-weight: 800; background: #edf0ed; color: #34443b; }
+    .status.done { background: #d9efdf; color: #174e38; }
+    .status.omitted { background: #f9e8c9; color: #654209; }
+    .status.locked { background: #fff0c8; color: #624300; }
+    .session-km { margin: 13px 0 5px; font-weight: 800; font-size: 1.5rem; letter-spacing: -.03em; }
+    .session-description { min-height: 45px; margin: 0; color: #354940; }
+    .session-detail { color: var(--muted); font-size: .88rem; margin: 7px 0 0; }
+    .session-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 13px; }
+    .log-meta { min-height: 22px; color: var(--muted); font-size: .82rem; }
+    .no-results { grid-column: 1 / -1; padding: 20px; text-align: center; background: white; border: 1px dashed #9aaba1; border-radius: 14px; }
+    details { margin-top: 22px; border: 1px solid var(--line); background: var(--card); border-radius: var(--radius); overflow: hidden; }
+    summary { cursor: pointer; padding: 16px 18px; font-size: 1.05rem; font-weight: 800; }
+    .guide-content { border-top: 1px solid var(--line); padding: 5px 18px 18px; }
+    .guide-content h3 { margin: 16px 0 5px; font-size: 1rem; }
+    .guide-content p, .guide-content li { color: #34463d; }
+    .guide-content p { margin: 6px 0; }
+    .guide-content ul { margin: 6px 0; padding-left: 22px; }
+    .q-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+    .q-item { border: 1px solid var(--line); border-radius: 11px; padding: 10px 12px; background: #f9fbf8; }
+    .q-item strong { color: var(--green-dark); }
+    .note-box { border-left: 4px solid #6584a0; background: var(--blue-pale); padding: 11px 13px; border-radius: 8px; margin: 12px 0; }
+    footer { margin-top: 22px; border-top: 1px solid var(--line); padding: 15px 0 0; color: var(--muted); font-size: .84rem; }
+    dialog { width: min(540px, calc(100% - 24px)); max-height: min(90vh, 800px); overflow: auto; border: 1px solid #abb8b0; border-radius: 18px; padding: 0; color: var(--ink); box-shadow: 0 18px 80px #10281e44; }
+    dialog::backdrop { background: #0c2118a8; }
+    .dialog-inner { padding: 18px; }
+    .dialog-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .dialog-head h2 { margin: 0; font-size: 1.25rem; }
+    .icon-button { min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: white; color: var(--ink); font-size: 1.25rem; }
+    .dialog-section { margin: 13px 0; }
+    .dialog-section label { display: block; font-weight: 750; margin-bottom: 5px; }
+    .dialog-section textarea { min-height: 90px; resize: vertical; }
+    .dialog-section[hidden] { display: none; }
+    .dialog-help { color: var(--muted); font-size: .84rem; margin: 5px 0 0; }
+    .dialog-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    #liveMessage { min-height: 24px; color: var(--green-dark); font-weight: 700; }
+    @media (max-width: 720px) {
+      .hero-top { display: block; }
+      .hero-badge { display: inline-block; margin-top: 14px; }
+      .toolbar { grid-template-columns: 1fr; }
+      .profile-edit-row { grid-template-columns: 1fr; }
+      .toolbar-actions { justify-content: stretch; }
+      .toolbar-actions .button { flex: 1 1 130px; }
+      .session-grid { grid-template-columns: 1fr; gap: 10px; }
+      .session-description { min-height: 0; }
+      .q-grid { grid-template-columns: 1fr; }
+      .stats { gap: 7px; }
+      .stat { padding: 9px; }
+      .stat strong { font-size: 1.08rem; }
+      .sessions-heading { display: block; }
+      .sessions-heading p { margin-top: 3px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <div class="hero-top">
+        <div>
+          <p class="eyebrow">Plan compartido · 7 dic 2026 — 16 may 2027</p>
+          <h1>Camino a la maratón</h1>
+          <p class="hero-copy">Entrenamientos claros, registro sencillo y una semana cada vez. El plan es una propuesta para revisar según sensaciones y orientación profesional; no es una garantía de resultado.</p>
+        </div>
+        <span class="hero-badge">Maratón · domingo 16 mayo 2027</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="privacy-note"><strong>Privacidad:</strong> los registros se guardan solo en este navegador y dispositivo. No hay cuenta ni sincronización entre teléfonos. Usa Exportar e Importar JSON para pasar una copia manualmente; ese archivo puede contener notas personales.</p>
+
+    <section id="clearanceAlert" class="alert" aria-labelledby="clearanceAlertTitle">
+      <h2 id="clearanceAlertTitle">Recordatorio general antes de seguir el plan</h2>
+      <p>Esta es una propuesta de entrenamiento, no una valoración individual. Sigue las indicaciones de profesionales y obtén autorización antes de iniciar o aumentar la carga cuando así te lo hayan indicado. Si el plan no se ajusta a tu situación, no lo sigas sin consultarlo.</p>
+    </section>
+
+    <div class="toolbar" aria-label="Controles del plan">
+      <div class="field">
+        <label for="personSelect">Plan de</label>
+        <select id="personSelect">
+          <option value="runner-a">Corredor/a A</option>
+          <option value="runner-b">Corredor/a B</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="weekSelect">Semana</label>
+        <select id="weekSelect"></select>
+      </div>
+      <div class="toolbar-actions">
+        <button class="button secondary" id="installButton" type="button" hidden>Instalar app</button>
+        <button class="button secondary" id="exportButton" type="button">Exportar JSON</button>
+        <button class="button secondary" id="importButton" type="button">Importar JSON</button>
+        <input id="importFile" type="file" accept="application/json,.json" class="visually-hidden" aria-label="Seleccionar archivo JSON para importar">
+      </div>
+    </div>
+
+    <div class="profile-editor field">
+      <label for="profileLabelInput">Etiqueta local del perfil seleccionado</label>
+      <div class="profile-edit-row">
+        <input id="profileLabelInput" type="text" maxlength="30" autocomplete="off" placeholder="p. ej., Corredor/a A">
+        <button class="button secondary" id="saveProfileLabel" type="button">Guardar etiqueta</button>
+      </div>
+      <p class="dialog-help">La etiqueta se guarda únicamente en localStorage de este navegador y no se incluye al exportar registros.</p>
+    </div>
+
+    <section class="week-summary" aria-labelledby="weekTitle">
+      <div class="summary-head">
+        <div>
+          <h2 id="weekTitle"></h2>
+          <p id="weekSubtitle"></p>
+        </div>
+        <span class="phase" id="phaseBadge"></span>
+      </div>
+      <div class="progress-row">
+        <span>Progreso de carrera de esta semana</span>
+        <strong id="progressLabel"></strong>
+        <progress id="weekProgress" max="4" value="0" aria-label="Sesiones de carrera completadas esta semana"></progress>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong id="plannedKm">—</strong><span>km planificados</span></div>
+        <div class="stat"><strong id="completedKm">—</strong><span>km marcados como hechos</span></div>
+        <div class="stat"><strong id="peakInfo">—</strong><span>pico semanal del plan</span></div>
+      </div>
+      <div id="clearanceControl" class="gate">
+        <label for="clearanceCheckbox">
+          <input id="clearanceCheckbox" type="checkbox">
+          <span>He revisado si necesito autorización profesional y, cuando se me ha indicado, ya la tengo.</span>
+        </label>
+        <small>Esta confirmación genérica se guarda solo en este dispositivo; la app no verifica ni sustituye las indicaciones profesionales. Sin marcarla, las sesiones de carrera permanecen bloqueadas para este perfil.</small>
+      </div>
+    </section>
+
+    <div class="sessions-heading">
+      <h2>Sesiones de la semana</h2>
+      <div class="field">
+        <label for="statusFilter">Mostrar</label>
+        <select id="statusFilter" aria-label="Filtrar sesiones por estado">
+          <option value="all">Todas las sesiones</option>
+          <option value="pending">Pendientes</option>
+          <option value="done">Hechas</option>
+          <option value="omitted">Omitidas</option>
+        </select>
+      </div>
+    </div>
+    <div class="session-grid" id="sessionGrid" aria-live="polite"></div>
+    <p id="liveMessage" role="status" aria-live="polite"></p>
+
+    <details>
+      <summary>Guía clara: tipos de entrenamiento e intensidades</summary>
+      <div class="guide-content">
+        <h3>Cómo interpretar el plan</h3>
+        <p><strong>E = fácil.</strong> Ritmo cómodo, puedes mantener una conversación completa y el esfuerzo percibido (RPE) suele ser 2–4 sobre 10. Si no puedes hablar con frases, baja el ritmo o camina.</p>
+        <p><strong>Progresivos.</strong> Al final de un rodaje fácil, acelera de forma gradual durante unos 15–20 segundos y vuelve a trotar suave. Haz 4–6 repeticiones relajadas, con recuperación completa caminando o trotando; no son esprints. Si no te encuentras bien, omítelos.</p>
+        <p><strong>Q1–Q6</strong> son bloques de trabajo controlado para el martes. Por lo general, el bloque se siente como RPE 5–6/10: firme pero sostenible, con técnica relajada y sin acabar al límite. Los tramos de recuperación se hacen muy suaves. <strong>No son ritmos de carrera ni prescriben una velocidad concreta.</strong></p>
+        <div class="q-grid">
+          <div class="q-item"><strong>Q1</strong> · 4 × 400 m (1,6 km de trabajo), con 200 m suaves entre repeticiones.</div>
+          <div class="q-item"><strong>Q2</strong> · 5 × 400 m (2 km de trabajo), con 200 m suaves entre repeticiones.</div>
+          <div class="q-item"><strong>Q3</strong> · 3 × 800 m (2,4 km de trabajo), con 400 m suaves entre repeticiones.</div>
+          <div class="q-item"><strong>Q4</strong> · 2 × 1 km (2 km de trabajo), con 500 m suaves entre repeticiones.</div>
+          <div class="q-item"><strong>Q5</strong> · 3 × 1 km (3 km de trabajo), con 400 m suaves entre repeticiones. Versión reducida: 2 × 1 km, con 400 m suaves entre ambos.</div>
+          <div class="q-item"><strong>Q6</strong> · 2 × 1,5 km (3 km de trabajo), con 500 m suaves entre repeticiones.</div>
+        </div>
+        <p><strong>Cómo encajar Q en los km del martes:</strong> calienta con 10–15 minutos de trote fácil y movilidad dinámica; luego haz las repeticiones con recuperación suave solo entre ellas (sin añadir una recuperación final obligatoria); termina con 10 minutos fáciles. El total que marca el martes ya incluye calentamiento, trabajo, recuperaciones y vuelta a la calma. La app muestra el subtotal de trabajo + recuperaciones y el total semanal asignado. Como no se fija ritmo, la distancia recorrida durante los calentamientos varía: mantén los dos calentamientos/enfriamientos y reduce repeticiones para no superar el total indicado. Si el bloque no cabe, corre fácil en vez de saltarte calentamiento/enfriamiento o añadir kilómetros. Q5 reducido son 2 × 1 km con 400 m suaves entre ambos; Q1 reducido son 2 × 400 m con 200 m suaves entre ambos.</p>
+        <h3>Otros días y recuperación</h3>
+        <p>El lunes y el jueves son rodajes fáciles. El miércoles se puede hacer fuerza general durante 20–35 minutos o descansar; viernes y sábado son descanso. La tirada larga del domingo es fácil, a ritmo de conversación. <strong>No superes 2 h 30 min:</strong> si ese límite llega antes de completar la distancia, termina ahí y registra lo realizado.</p>
+        <p>Las semanas 4, 8, 12, 16 y 19 son de recuperación; 20–22 reducen carga antes de la carrera. Si se retrasa el plan, no comprimas semanas ni recuperes sesiones perdidas.</p>
+        <div class="note-box"><strong>Sobre la carga y el objetivo:</strong> la progresión parte de rodajes fáciles de 6–8 km: empieza con tres días de carrera y avanza a un máximo de cuatro, con semanas de descarga y reducción antes de la carrera. Los picos planificados para A y B son 45 y 46 km; tirada larga máxima de 22 km y una sesión de calidad semanal. Es un aumento moderado, no una garantía de preparación ni de sub-4:30. Ese objetivo requeriría aproximadamente 6:24 min/km de promedio y debe revisarse según la evolución y con orientación profesional.</div>
+        <h3>RPE y percepción del esfuerzo</h3>
+        <p>RPE significa esfuerzo percibido: 1 es muy suave y 10 es esfuerzo máximo. Puedes registrar el RPE y una nota breve, ambos opcionales. Los registros se quedan en este navegador y no cambian el plan automáticamente.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Instalar y usar en el móvil</summary>
+      <div class="guide-content">
+        <p><strong>La instalación como app requiere que esta carpeta esté disponible en una dirección HTTPS.</strong> Abrir el HTML como archivo local permite probar la web, pero los navegadores no habilitan la instalación PWA ni el modo sin conexión de service worker desde <code>file://</code>. No se ha publicado ni alojado: falta elegir y autorizar un alojamiento HTTPS.</p>
+        <ol>
+          <li><strong>Android (Chrome):</strong> abre la dirección HTTPS, acepta “Instalar app” si aparece, o usa el menú ⋮ → “Instalar aplicación” / “Añadir a pantalla de inicio”.</li>
+          <li><strong>iPhone (Safari):</strong> abre la dirección HTTPS en Safari → botón Compartir → “Añadir a pantalla de inicio” → “Añadir”. Luego inicia el icono desde la pantalla de inicio.</li>
+        </ol>
+        <p>Una vez cargada, la app puede abrirse sin conexión. El historial sigue guardado solo en el almacenamiento local de ese teléfono/navegador; instalarla en dos teléfonos no sincroniza datos. Exporta e importa una copia JSON manual para transferir los registros.</p>
+      </div>
+    </details>
+
+    <footer>Plan orientativo e individualizado por persona. Los kilómetros semanales incluyen únicamente las sesiones de carrera; la carrera de 42,2 km de la semana 23 está incluida en el total de esa semana. Para instalar como PWA se necesita HTTPS; esta copia no está alojada.</footer>
+  </main>
+
+  <dialog id="logDialog" aria-labelledby="dialogTitle">
+    <form id="logForm" class="dialog-inner">
+      <div class="dialog-head">
+        <div>
+          <h2 id="dialogTitle">Registrar sesión</h2>
+          <p id="dialogSubtitle" class="session-date"></p>
+        </div>
+        <button type="button" class="icon-button" id="closeDialog" aria-label="Cerrar">×</button>
+      </div>
+      <div class="dialog-section">
+        <label for="logStatus">Estado de la sesión</label>
+        <select id="logStatus">
+          <option value="done">Hecha</option>
+          <option value="omitted">Omitida</option>
+          <option value="pending">Pendiente / borrar registro</option>
+        </select>
+      </div>
+      <div class="dialog-section">
+        <label for="logRpe">Esfuerzo (RPE, opcional: 1–10)</label>
+        <input id="logRpe" type="number" min="1" max="10" step="1" inputmode="numeric">
+        <p class="dialog-help">1 = muy suave · 10 = máximo. Fácil suele sentirse como 2–4.</p>
+      </div>
+      <div class="dialog-section" id="actualKmSection">
+        <label for="logCompletedKm">Distancia completada (km, opcional)</label>
+        <input id="logCompletedKm" type="number" min="0" max="100" step="0.1" inputmode="decimal">
+        <p class="dialog-help">Si la sesión queda marcada como hecha y lo dejas vacío, se cuentan los km planificados. Para una sesión omitida, puedes anotar una distancia parcial.</p>
+      </div>
+      <div class="dialog-section">
+        <label for="logNote">Nota (opcional)</label>
+        <textarea id="logNote" maxlength="500" placeholder="Sensaciones, contexto o distancia realmente completada"></textarea>
+      </div>
+      <div class="dialog-actions">
+        <button type="submit" class="button">Guardar registro</button>
+        <button type="button" class="button secondary" id="cancelDialog">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    "use strict";
+    const STORAGE_KEY = "maraton-plan-local-v1";
+    const DEFAULT_PROFILE_LABELS = {"runner-a":"Corredor/a A","runner-b":"Corredor/a B"};
+    const PROFILE_IDS = Object.keys(DEFAULT_PROFILE_LABELS);
+    const rawWeeks = [
+      [[7,0,7,8,22],[7,0,7,8,22]],
+      [[6,4,6,8,24],[6,4,6,8,24]],
+      [[6,5,6,9,26],[6,5,7,9,27]],
+      [[6,0,6,8,20],[6,0,6,8,20]],
+      [[7,5,7,10,29],[7,6,7,10,30]],
+      [[7,5,7,12,31],[7,6,7,12,32]],
+      [[7,6,7,13,33],[7,6,7,14,34]],
+      [[6,0,6,12,24],[6,0,6,12,24]],
+      [[7,6,7,15,35],[7,6,7,15,35]],
+      [[7,6,7,17,37],[7,6,7,17,37]],
+      [[7,6,7,19,39],[7,7,7,18,39]],
+      [[7,0,7,13,27],[7,0,7,14,28]],
+      [[7,6,7,20,40],[8,6,8,19,41]],
+      [[7,6,7,22,42],[8,6,8,21,43]],
+      [[8,6,8,22,44],[8,6,8,22,44]],
+      [[7,0,7,16,30],[7,0,7,16,30]],
+      [[8,6,8,20,42],[8,7,8,21,44]],
+      [[8,7,8,22,45],[8,8,8,22,46]],
+      [[7,0,7,20,34],[7,0,7,18,32]],
+      [[7,5,7,15,34],[7,5,7,15,34]],
+      [[6,4,6,12,28],[6,4,6,12,28]],
+      [[6,0,6,8,20],[6,0,6,8,20]],
+      [[4,4,0,42.2,50.2],[4,4,0,42.2,50.2]]
+    ];
+    const quality = {
+      "runner-a": ["Progresivos","Progresivos","Progresivos","Fácil","Q1","Q1","Q2","Fácil","Q2","Q3","Q3","Fácil","Q4","Q4","Q5","Progresivos","Q5","Q6","Q4","Q5 reducido","Q1 reducido","Progresivos","Progresivos"],
+      "runner-b": ["Progresivos","Progresivos","Q1","Fácil","Q1","Q2","Q2","Fácil","Q3","Q3","Q4","Fácil","Q4","Q5","Q5","Progresivos","Q6","Q6","Q4","Q5 reducido","Q1 reducido","Progresivos","Progresivos"]
+    };
+    const recoveryWeeks = new Set([4,8,12,16,19]);
+    const taperWeeks = new Set([20,21,22]);
+    const qualitySets = {
+      Q1:{reps:4, meters:400, recovery:200},
+      Q2:{reps:5, meters:400, recovery:200},
+      Q3:{reps:3, meters:800, recovery:400},
+      Q4:{reps:2, meters:1000, recovery:500},
+      Q5:{reps:3, meters:1000, recovery:400},
+      Q6:{reps:2, meters:1500, recovery:500}
+    };
+    const startDate = new Date(Date.UTC(2026, 11, 7));
+    const weekdays = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+    const dayShort = ["lun","mar","mié","jue","vie","sáb","dom"];
+    const $ = (id) => document.getElementById(id);
+    const weekSelect = $("weekSelect");
+    const personSelect = $("personSelect");
+    const statusFilter = $("statusFilter");
+    const grid = $("sessionGrid");
+    const dialog = $("logDialog");
+    let activeSession = null;
+    let data = loadData();
+
+    function freshData() {
+      return {
+        schemaVersion: 1,
+        profileLabels: {...DEFAULT_PROFILE_LABELS},
+        clearances: {"runner-a":false,"runner-b":false},
+        logs: {}
+      };
+    }
+    function profileLabel(profile) { return data.profileLabels[profile] || DEFAULT_PROFILE_LABELS[profile]; }
+    function validProfileLabel(value) { return typeof value === "string" && value.trim().length > 0 && value.trim().length <= 30; }
+    function validLog(value) {
+      if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+      if (!["done","omitted"].includes(value.status)) return false;
+      if (value.rpe !== null && value.rpe !== undefined && (!Number.isInteger(value.rpe) || value.rpe < 1 || value.rpe > 10)) return false;
+      if (value.completedKm !== null && value.completedKm !== undefined && (typeof value.completedKm !== "number" || !Number.isFinite(value.completedKm) || value.completedKm < 0 || value.completedKm > 100)) return false;
+      return typeof (value.note || "") === "string" && (value.note || "").length <= 500;
+    }
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return freshData();
+        const parsed = JSON.parse(saved);
+        if (!parsed || parsed.schemaVersion !== 1 || typeof parsed.logs !== "object" || parsed.logs === null || Array.isArray(parsed.logs)) return freshData();
+        const clean = freshData();
+        if (parsed.profileLabels && typeof parsed.profileLabels === "object" && !Array.isArray(parsed.profileLabels)) {
+          PROFILE_IDS.forEach((profile) => {
+            if (validProfileLabel(parsed.profileLabels[profile])) clean.profileLabels[profile] = parsed.profileLabels[profile].trim();
+          });
+        }
+        if (parsed.clearances && typeof parsed.clearances === "object" && !Array.isArray(parsed.clearances)) {
+          PROFILE_IDS.forEach((profile) => { clean.clearances[profile] = parsed.clearances[profile] === true; });
+        }
+        Object.entries(parsed.logs).forEach(([key, value]) => {
+          if (validLog(value) && /^runner-[ab]-w([1-9]|1\d|2[0-3])-d[0-6]$/.test(key)) clean.logs[key] = value;
+        });
+        return clean;
+      } catch (error) {
+        return freshData();
+      }
+    }
+    function saveData(next) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        data = next;
+        return true;
+      } catch (error) {
+        showMessage("No se pudo guardar en este navegador. Comprueba el espacio disponible y vuelve a intentarlo.");
+        return false;
+      }
+    }
+    function formatDate(date) {
+      return new Intl.DateTimeFormat("es-ES", {day:"numeric", month:"short", timeZone:"UTC"}).format(date).replace(".", "");
+    }
+    function weekStart(weekNumber) {
+      return new Date(startDate.getTime() + (weekNumber - 1) * 7 * 86400000);
+    }
+    function weekEnd(weekNumber) {
+      return new Date(weekStart(weekNumber).getTime() + 6 * 86400000);
+    }
+    function weekRange(weekNumber) {
+      const start = weekStart(weekNumber);
+      const end = weekEnd(weekNumber);
+      return `${formatDate(start)} – ${formatDate(end)} ${end.getUTCFullYear()}`;
+    }
+    function weekPhase(weekNumber) {
+      if (weekNumber === 23) return "Semana de carrera";
+      if (recoveryWeeks.has(weekNumber)) return "Recuperación";
+      if (taperWeeks.has(weekNumber)) return "Reducción";
+      if (weekNumber <= 4) return "Adaptación";
+      if (weekNumber <= 12) return "Construcción";
+      if (weekNumber <= 18) return "Desarrollo";
+      return "Descarga";
+    }
+    function logKey(person, weekNumber, dayIndex) { return `${person}-w${weekNumber}-d${dayIndex}`; }
+    function readLog(person, weekNumber, dayIndex) { return data.logs[logKey(person, weekNumber, dayIndex)] || null; }
+    function qualityDetails(sessionType, totalKm) {
+      const code = sessionType.split(" ")[0];
+      const prescription = qualitySets[code];
+      const reps = sessionType.includes("reducido") ? 2 : prescription.reps;
+      const workKm = reps * prescription.meters / 1000;
+      const recoveryKm = (reps - 1) * prescription.recovery / 1000;
+      return {
+        description:`${sessionType}: ${reps} × ${prescription.meters >= 1000 ? `${prescription.meters / 1000} km` : `${prescription.meters} m`}; ${prescription.recovery} m muy suaves entre repeticiones.`,
+        detail:`Trabajo + recuperaciones: ${Number((workKm + recoveryKm).toFixed(1))} km, antes del calentamiento y la vuelta a la calma. Total de hoy: ${totalKm} km, todo incluido. Calienta 10–15 min fácil + movilidad dinámica; enfría 10 min fácil. RPE 5–6/10, controlado: durante el bloque, frases cortas; en la recuperación, vuelve a hablar cómodamente. Si no caben bloques completos dentro del total, reduce repeticiones o corre todo fácil; no recortes el calentamiento/enfriamiento ni añadas km.`
+      };
+    }
+    function makeSession(person, weekNumber, dayIndex) {
+      const plan = rawWeeks[weekNumber - 1][person === "runner-a" ? 0 : 1];
+      if (dayIndex === 2) return {type:"strength", km:0, title:"Fuerza o descanso", description:"Opcional: fuerza general durante 20–35 min o descanso.", detail:"Si haces fuerza, mantén un esfuerzo cómodo y una técnica controlada.", trackable:true};
+      if (dayIndex === 4 || dayIndex === 5) return {type:"rest", km:0, title:"Descanso", description:"Día de descanso.", detail:"Recuperación sin sesión programada.", trackable:false};
+      const planIndex = ({0:0,1:1,3:2,6:3})[dayIndex];
+      const km = plan[planIndex];
+      if (km === 0) return {type:"rest", km:0, title:"Descanso de carrera", description:"No hay carrera programada este día.", detail:"Día de recuperación.", trackable:false};
+      let title = "Rodaje fácil";
+      let description = "Ritmo fácil: conversación completa, RPE 2–4/10.";
+      let detail = "Sin ritmo objetivo. Si lo necesitas, alterna carrera y caminata.";
+      const sessionType = quality[person][weekNumber - 1];
+      if (dayIndex === 0 && sessionType === "Progresivos") {
+        title = "Rodaje fácil + progresivos";
+        description = "Rodaje conversacional; al final, solo si te encuentras bien, 4–6 aceleraciones relajadas de 15–20 segundos.";
+        detail = "Recupera caminando o trotando hasta estar cómodo. No son esprints; puedes omitirlos y mantener todo el rodaje fácil.";
+      }
+      if (dayIndex === 1) {
+        title = sessionType.includes("Q") ? `Calidad ${sessionType}` : sessionType === "Progresivos" ? "Rodaje fácil + progresivos" : "Rodaje fácil";
+        if (sessionType.includes("Q")) {
+          const instructions = qualityDetails(sessionType, km);
+          description = instructions.description;
+          detail = instructions.detail;
+        } else if (sessionType === "Progresivos") {
+          description = "Rodaje fácil y, si te sientes bien, progresivos relajados al final.";
+          detail = "Haz 4–6 aceleraciones relajadas de 15–20 segundos, con recuperación completa; puedes omitirlas.";
+        } else {
+          description = "Rodaje fácil, sin bloques de calidad.";
+          detail = "Conversación completa, RPE 2–4/10; no persigas un ritmo.";
+        }
+      }
+      if (dayIndex === 6 && weekNumber === 23) {
+        title = "Maratón";
+        description = "Carrera de 42,2 km. Solo compite si estás preparado y es apropiado para ti.";
+        detail = "Semana 23: carrera el domingo 16 de mayo de 2027.";
+      } else if (dayIndex === 6) {
+        title = "Tirada larga fácil";
+        description = "Fácil y a ritmo de conversación. Límite máximo: 2 h 30 min.";
+        detail = "Si alcanzas 2 h 30 min antes de esta distancia, termina ahí y registra lo completado.";
+      }
+      return {type:"run", km, title, description, detail, trackable:true};
+    }
+    function expectedRuns(person, weekNumber) {
+      return [0,1,3,6].map((dayIndex) => ({dayIndex, session:makeSession(person,weekNumber,dayIndex)})).filter(({session}) => session.type === "run" && session.km > 0);
+    }
+    function showMessage(message) { $("liveMessage").textContent = message; }
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    }
+    function render() {
+      const person = personSelect.value;
+      const weekNumber = Number(weekSelect.value);
+      const profileIndex = person === "runner-a" ? 0 : 1;
+      $("clearanceCheckbox").checked = data.clearances[person];
+      $("profileLabelInput").value = profileLabel(person);
+      PROFILE_IDS.forEach((profile) => {
+        personSelect.querySelector(`option[value="${profile}"]`).textContent = profileLabel(profile);
+      });
+      const plan = rawWeeks[weekNumber - 1][profileIndex];
+      $("weekTitle").textContent = `Semana ${weekNumber} · ${weekRange(weekNumber)}`;
+      const runCount = expectedRuns(person, weekNumber).length;
+      $("weekSubtitle").textContent = `${profileLabel(person)} · ${weekNumber === 23 ? "Maratón el domingo 16 de mayo" : `${runCount} días de carrera · miércoles fuerza opcional o descanso`}`;
+      $("phaseBadge").textContent = weekPhase(weekNumber);
+      $("plannedKm").textContent = `${plan[4]} km`;
+      const trainingPeak = Math.max(...rawWeeks.slice(0,22).map((week) => week[profileIndex][4]));
+      $("peakInfo").textContent = `${trainingPeak} km`;
+      const runSessions = expectedRuns(person, weekNumber);
+      const doneRuns = runSessions.filter(({dayIndex}) => readLog(person,weekNumber,dayIndex)?.status === "done");
+      const completedKm = runSessions.reduce((sum, item) => {
+        const log = readLog(person, weekNumber, item.dayIndex);
+        if (!log) return sum;
+        if (log.completedKm !== null && log.completedKm !== undefined) return sum + log.completedKm;
+        return sum + (log.status === "done" ? item.session.km : 0);
+      }, 0);
+      $("completedKm").textContent = `${completedKm.toFixed(1).replace(/\.0$/,"")} km`;
+      $("progressLabel").textContent = `${doneRuns.length} / ${runSessions.length} sesiones`;
+      $("weekProgress").max = runSessions.length;
+      $("weekProgress").value = doneRuns.length;
+      $("weekProgress").setAttribute("aria-label", `${doneRuns.length} de ${runSessions.length} sesiones de carrera completadas`);
+      renderSessions(person, weekNumber);
+    }
+    function renderSessions(person, weekNumber) {
+      const filter = statusFilter.value;
+      const clearanceLocked = !data.clearances[person];
+      const cards = [];
+      weekdays.forEach((dayName, dayIndex) => {
+        const session = makeSession(person, weekNumber, dayIndex);
+        const date = new Date(weekStart(weekNumber).getTime() + dayIndex * 86400000);
+        const log = readLog(person, weekNumber, dayIndex);
+        const status = log ? log.status : "pending";
+        if (session.trackable && filter !== "all" && status !== filter) return;
+        const locked = session.type === "run" && clearanceLocked;
+        const statusText = locked ? "Bloqueada" : status === "done" ? "Hecha" : status === "omitted" ? "Omitida" : "Pendiente";
+        const statusClass = locked ? "locked" : status === "done" ? "done" : status === "omitted" ? "omitted" : "";
+        const cardClass = locked ? "locked" : status === "done" ? "done" : status === "omitted" ? "omitted" : "";
+        const kmLabel = session.km > 0 ? `${session.km} km` : session.type === "run" ? "Descanso" : session.type === "strength" ? "Opcional" : "Sin carrera";
+        const logMeta = log ? [log.completedKm !== null && log.completedKm !== undefined ? `${log.completedKm} km realizados` : "", log.rpe ? `RPE ${log.rpe}/10` : ""].filter(Boolean).join(" · ") : "";
+        const safeDate = new Intl.DateTimeFormat("es-ES", {day:"numeric", month:"long", year:"numeric", timeZone:"UTC"}).format(date);
+        let action = "";
+        if (session.trackable && !locked) {
+          action = `<button type="button" class="button small" data-edit="${dayIndex}" aria-label="Registrar sesión de ${dayName}, ${escapeHTML(safeDate)}">${log ? "Editar registro" : "Registrar"}</button>`;
+        } else if (locked) {
+          action = `<span class="session-detail"><strong>Bloqueada:</strong> confirma la autorización profesional cuando aplique.</span>`;
+        } else if (!session.trackable) {
+          action = `<span class="session-detail">No hay carrera programada.</span>`;
+        }
+        cards.push(`<article class="session-card ${cardClass}">
+          <div class="session-top"><div><h3>${dayName} · ${session.title}</h3><p class="session-date">${escapeHTML(safeDate)}</p></div><span class="status ${statusClass}">${statusText}</span></div>
+          <p class="session-km">${kmLabel}</p>
+          <p class="session-description">${session.description}</p>
+          <p class="session-detail">${session.detail}</p>
+          <div class="session-footer"><span class="log-meta">${escapeHTML(logMeta || (log?.note ? "Nota guardada" : ""))}</span>${action}</div>
+        </article>`);
+      });
+      grid.innerHTML = cards.length ? cards.join("") : `<div class="no-results">No hay sesiones que coincidan con este filtro.</div>`;
+      grid.querySelectorAll("[data-edit]").forEach((button) => button.addEventListener("click", () => openLog(Number(button.dataset.edit))));
+    }
+    function openLog(dayIndex) {
+      const person = personSelect.value;
+      if (makeSession(person, Number(weekSelect.value), dayIndex).type === "run" && !data.clearances[person]) {
+        showMessage("Carrera bloqueada hasta confirmar la autorización profesional cuando aplique.");
+        return;
+      }
+      activeSession = {person, weekNumber:Number(weekSelect.value), dayIndex};
+      const date = new Date(weekStart(activeSession.weekNumber).getTime() + dayIndex * 86400000);
+      const session = makeSession(person, activeSession.weekNumber, dayIndex);
+      $("dialogTitle").textContent = `${weekdays[dayIndex]} · ${session.title}`;
+      $("dialogSubtitle").textContent = `${profileLabel(person)} · Semana ${activeSession.weekNumber} · ${formatDate(date)} · ${session.km || 0} km`;
+      const log = readLog(person, activeSession.weekNumber, dayIndex);
+      $("actualKmSection").hidden = session.type !== "run";
+      $("logStatus").value = log?.status || "done";
+      $("logRpe").value = log?.rpe ?? "";
+      $("logCompletedKm").value = log?.completedKm ?? "";
+      $("logNote").value = log?.note || "";
+      dialog.showModal();
+      $("logStatus").focus();
+    }
+    function closeDialog() { dialog.close(); activeSession = null; }
+    weekSelect.addEventListener("change", render);
+    personSelect.addEventListener("change", render);
+    statusFilter.addEventListener("change", render);
+    $("clearanceCheckbox").addEventListener("change", (event) => {
+      const person = personSelect.value;
+      const next = {...data, clearances:{...data.clearances,[person]:event.target.checked}};
+      if (saveData(next)) {
+        showMessage(event.target.checked ? "Confirmación local guardada para este perfil." : "Las sesiones de carrera vuelven a quedar bloqueadas para este perfil.");
+        render();
+      } else {
+        event.target.checked = data.clearances[person];
+      }
+    });
+    $("saveProfileLabel").addEventListener("click", () => {
+      const person = personSelect.value;
+      const label = $("profileLabelInput").value.trim().replace(/\s+/g," ");
+      const otherProfile = PROFILE_IDS.find((profile) => profile !== person);
+      if (!validProfileLabel(label)) {
+        showMessage("La etiqueta debe tener entre 1 y 30 caracteres.");
+        return;
+      }
+      if (label.localeCompare(profileLabel(otherProfile), undefined, {sensitivity:"accent"}) === 0) {
+        showMessage("Usa una etiqueta distinta para cada perfil.");
+        return;
+      }
+      const next = {...data, profileLabels:{...data.profileLabels,[person]:label}};
+      if (saveData(next)) {
+        render();
+        showMessage("Etiqueta guardada solo en este navegador; no se incluirá en la copia JSON.");
+      }
+    });
+    $("closeDialog").addEventListener("click", closeDialog);
+    $("cancelDialog").addEventListener("click", closeDialog);
+    dialog.addEventListener("click", (event) => { if (event.target === dialog) closeDialog(); });
+    $("logForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!activeSession) return;
+      const status = $("logStatus").value;
+      const rpeText = $("logRpe").value.trim();
+      const completedKmText = $("logCompletedKm").value.trim();
+      const note = $("logNote").value.trim();
+      const rpe = rpeText === "" ? null : Number(rpeText);
+      const completedKm = completedKmText === "" ? null : Number(completedKmText);
+      if ((rpe !== null && (!Number.isInteger(rpe) || rpe < 1 || rpe > 10)) || (completedKm !== null && (!Number.isFinite(completedKm) || completedKm < 0 || completedKm > 100))) {
+        showMessage("Revisa los valores: distancia 0–100 km y RPE 1–10.");
+        return;
+      }
+      const key = logKey(activeSession.person, activeSession.weekNumber, activeSession.dayIndex);
+      const next = {...data, logs:{...data.logs}};
+      if (status === "pending") delete next.logs[key];
+      else next.logs[key] = {status, rpe, completedKm, note};
+      if (saveData(next)) {
+        const person = activeSession.person;
+        closeDialog();
+        render();
+        showMessage(status === "pending" ? "Registro eliminado." : `Registro guardado para ${profileLabel(person)}.`);
+      }
+    });
+    $("exportButton").addEventListener("click", () => {
+      const exportData = {schemaVersion:1, clearances:{...data.clearances}, logs:data.logs};
+      const blob = new Blob([JSON.stringify({app:"maraton-plan-local-public", schemaVersion:1, exportedAt:new Date().toISOString(), data:exportData}, null, 2)], {type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "registros-plan-local.json";
+      link.click();
+      URL.revokeObjectURL(url);
+      showMessage("Copia JSON exportada. Guárdala de forma privada: puede incluir notas personales.");
+    });
+    $("importButton").addEventListener("click", () => $("importFile").click());
+    $("importFile").addEventListener("change", async (event) => {
+      const file = event.target.files?.[0];
+      event.target.value = "";
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        const incoming = parsed?.data;
+        if (parsed?.app !== "maraton-plan-local-public" || parsed?.schemaVersion !== 1 || !incoming || incoming.schemaVersion !== 1 || typeof incoming.logs !== "object" || incoming.logs === null || Array.isArray(incoming.logs) || typeof incoming.clearances !== "object" || incoming.clearances === null || Array.isArray(incoming.clearances)) {
+          throw new Error("Formato de copia no reconocido.");
+        }
+        const clearances = {};
+        for (const profile of PROFILE_IDS) {
+          if (typeof incoming.clearances[profile] !== "boolean") throw new Error("El archivo contiene una confirmación de seguridad no válida.");
+          clearances[profile] = incoming.clearances[profile];
+        }
+        const logs = {};
+        for (const [key, value] of Object.entries(incoming.logs)) {
+          if (!/^runner-[ab]-w([1-9]|1\d|2[0-3])-d[0-6]$/.test(key) || !validLog(value)) throw new Error("El archivo contiene un registro no válido.");
+          logs[key] = {status:value.status, rpe:value.rpe ?? null, completedKm:value.completedKm ?? null, note:value.note || ""};
+        }
+        if (!window.confirm("Importar reemplazará los registros y confirmaciones de este dispositivo, pero conservará las etiquetas locales. ¿Quieres continuar?")) return;
+        if (saveData({...data, clearances, logs})) {
+          render();
+          showMessage("Copia importada en este dispositivo.");
+        }
+      } catch (error) {
+        showMessage(`No se pudo importar: ${error.message}`);
+      }
+    });
+    let deferredInstallPrompt = null;
+    const installButton = $("installButton");
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      installButton.hidden = false;
+    });
+    installButton.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) {
+        showMessage("Para instalar, abre esta app desde su dirección HTTPS y sigue las instrucciones de instalación del navegador.");
+        return;
+      }
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      installButton.hidden = true;
+      try {
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        showMessage(choice.outcome === "accepted" ? "Instalación aceptada." : "Instalación cancelada; puedes volver a intentarlo desde el menú del navegador.");
+      } catch (error) {
+        showMessage("El navegador no pudo iniciar la instalación. Usa las instrucciones del menú del navegador.");
+      }
+    });
+    window.addEventListener("appinstalled", () => {
+      installButton.hidden = true;
+      showMessage("App instalada en este dispositivo.");
+    });
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {
+        showMessage("No se pudo preparar el modo sin conexión. Comprueba que todos los archivos de la app están disponibles en HTTPS.");
+      });
+    }
+
+    for (let weekNumber = 1; weekNumber <= rawWeeks.length; weekNumber += 1) {
+      const option = document.createElement("option");
+      option.value = String(weekNumber);
+      option.textContent = `Semana ${weekNumber} · ${weekRange(weekNumber)}`;
+      weekSelect.append(option);
+    }
+    weekSelect.value = "1";
+    render();
+  </script>
+</body>
+</html>
