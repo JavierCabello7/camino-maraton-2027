@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Camino maratón">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <title>Camino a la maratón · 16 mayo 2027</title>
@@ -21,6 +22,8 @@
       --green: #155e4b;
       --green-dark: #104537;
       --green-pale: #e6f3eb;
+      --sun: #ffd52a;
+      --sun-dark: #765900;
       --amber: #704300;
       --amber-pale: #fff3d4;
       --red: #8c2828;
@@ -42,34 +45,41 @@
       outline-offset: 3px;
     }
     .wrap { width: min(1120px, 100% - 32px); margin: 0 auto; }
-    .hero { color: #fff; background: var(--green-dark); padding: 28px 0 32px; }
-    .hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+    .hero { color: #fff; background: linear-gradient(125deg, #0d392f, #155e4b 72%, #24735a); padding: 28px 0 32px; }
+    .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand-lockup { display: flex; align-items: center; gap: 15px; }
+    .brand-smile { width: clamp(54px, 8vw, 76px); height: clamp(54px, 8vw, 76px); flex: 0 0 auto; filter: drop-shadow(0 5px 10px #081e1833); }
     .eyebrow { margin: 0 0 6px; color: #d8eee4; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; font-size: .78rem; }
     h1 { margin: 0; max-width: 720px; font-size: clamp(1.8rem, 5vw, 3rem); line-height: 1.08; letter-spacing: -.035em; }
     .hero-copy { max-width: 720px; margin: 14px 0 0; color: #e8f4ee; }
-    .hero-badge { flex: 0 0 auto; border: 1px solid #87b6a2; border-radius: 999px; padding: 8px 13px; font-weight: 700; font-size: .86rem; }
-    main { padding: 22px 0 48px; }
-    .privacy-note { margin: 0 0 18px; border-left: 4px solid #457d68; background: #e9f1eb; padding: 12px 14px; border-radius: 8px; color: #244437; }
-    .alert { padding: 15px 16px; border: 1px solid #e6be65; border-radius: 14px; background: var(--amber-pale); color: #503300; margin: 0 0 18px; }
+    .hero-badge { flex: 0 0 auto; border: 1px solid #a6c6b7; border-radius: 999px; padding: 9px 14px; font-weight: 700; font-size: .86rem; background: #ffffff10; }
+    main { padding: 26px 0 54px; }
+    .privacy-note { margin: 0 0 16px; border-left: 4px solid #457d68; background: #e9f1eb; padding: 13px 15px; border-radius: 8px; color: #244437; }
+    .alert { padding: 16px 18px; border: 1px solid #d6bd64; border-radius: 14px; background: #fff9de; color: #493900; margin: 0 0 20px; }
     .alert h2 { font-size: 1.05rem; margin: 0 0 5px; }
     .alert p { margin: 0; }
     .alert strong { color: #402900; }
-    .toolbar { display: grid; grid-template-columns: minmax(190px, 1fr) minmax(210px, 1.3fr) auto; gap: 12px; align-items: end; margin: 18px 0; }
+    .toolbar { display: grid; grid-template-columns: minmax(180px, .8fr) minmax(230px, 1.2fr) auto; gap: 14px; align-items: end; margin: 20px 0 12px; }
     .field label, .field-label { display: block; font-size: .86rem; font-weight: 750; margin: 0 0 5px; }
     select, input[type="text"], input[type="number"], textarea, input[type="file"] {
       width: 100%; min-height: 46px; border: 1px solid #9aaba1; border-radius: 10px; background: #fff; color: var(--ink); padding: 9px 11px;
     }
     .toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
-    .profile-editor { margin: 0 0 16px; max-width: 620px; }
+    .profile-editor { margin: 0 0 20px; max-width: 620px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: #ffffffb8; }
+    .profile-editor label { font-size: .9rem; }
     .profile-edit-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
     .profile-edit-row input { min-height: 44px; border: 1px solid #9aaba1; border-radius: 10px; padding: 9px 11px; color: var(--ink); background: white; }
-    .button { min-height: 44px; padding: 9px 14px; border: 1px solid var(--green); border-radius: 10px; background: var(--green); color: white; font-weight: 750; text-align: center; }
+    .profile-edit-row input[aria-invalid="true"] { border-color: #a92d2d; box-shadow: 0 0 0 2px #a92d2d1f; }
+    #profileLabelFeedback:empty { display: none; }
+    #profileLabelFeedback[data-state="error"] { color: #8c2828; }
+    #profileLabelFeedback[data-state="success"] { color: var(--green-dark); font-weight: 700; }
+    .button { min-height: 46px; padding: 10px 15px; border: 1px solid var(--green); border-radius: 11px; background: var(--green); color: white; font-weight: 750; text-align: center; }
     .button:hover { background: var(--green-dark); }
     .button.secondary { color: var(--green-dark); background: white; }
     .button.secondary:hover { background: #edf5ef; }
     .button.small { min-height: 40px; padding: 7px 11px; }
     .button[hidden] { display: none; }
-    .week-summary { border: 1px solid var(--line); background: var(--card); padding: 18px; border-radius: var(--radius); box-shadow: 0 3px 14px #1838290b; }
+    .week-summary { border: 1px solid var(--line); background: var(--card); padding: 20px; border-radius: var(--radius); box-shadow: 0 6px 24px #1838290c; }
     .summary-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
     .summary-head h2 { font-size: 1.25rem; line-height: 1.25; margin: 0; }
     .summary-head p { color: var(--muted); margin: 4px 0 0; }
@@ -81,11 +91,47 @@
     .stat { border-radius: 12px; background: #f1f5f0; padding: 10px 12px; }
     .stat strong { display: block; font-size: 1.25rem; line-height: 1.3; }
     .stat span { color: var(--muted); font-size: .8rem; }
+    .calendar-panel { margin: 18px 0 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); box-shadow: 0 3px 14px #1838290b; overflow: hidden; }
+    .calendar-panel > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 19px; list-style: none; }
+    .calendar-panel > summary::-webkit-details-marker { display: none; }
+    .calendar-summary-title { display: flex; align-items: center; gap: 11px; }
+    .calendar-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: #fff4bd; color: #5b4800; font-size: 1.2rem; }
+    .calendar-panel[open] > summary { border-bottom: 1px solid var(--line); }
+    .summary-chevron { font-size: 1.1rem; color: var(--muted); transition: transform .18s ease; }
+    .calendar-panel[open] .summary-chevron { transform: rotate(180deg); }
+    .calendar-body { padding: 16px 18px 18px; }
+    .calendar-controls { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .calendar-controls h3 { margin: 0; font-size: 1.15rem; }
+    .calendar-nav { display: flex; gap: 8px; }
+    .calendar-nav button { min-width: 44px; min-height: 44px; border: 1px solid var(--line); border-radius: 11px; background: #fff; color: var(--ink); font-size: 1.2rem; }
+    .calendar-nav button:disabled { opacity: .42; cursor: not-allowed; }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .calendar-weekday { padding: 4px 0; text-align: center; color: var(--muted); font-size: .78rem; font-weight: 750; }
+    .calendar-day { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; min-width: 0; min-height: 66px; padding: 7px 3px 5px; border: 1px solid transparent; border-radius: 12px; background: #f7f9f6; color: var(--ink); }
+    .calendar-day.has-plan { border-color: #e0e7e1; background: #fff; }
+    .calendar-day:hover:not(:disabled) { border-color: #82a996; background: #f2f8f3; }
+    .calendar-day:disabled { color: #88948e; opacity: .46; cursor: default; }
+    .calendar-day.is-selected { outline: 2px solid var(--green); outline-offset: 1px; }
+    .calendar-day.is-today .calendar-date { background: var(--green-dark); color: #fff; }
+    .calendar-date { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: .88rem; font-weight: 750; }
+    .calendar-markers { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 9px; }
+    .calendar-mark { display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .calendar-mark.quality { border-radius: 2px; background: #7b4ca0; }
+    .calendar-mark.strength { border: 2px solid #416c9c; background: transparent; }
+    .calendar-mark.rest { width: 8px; height: 2px; border-radius: 2px; background: #87948d; }
+    .calendar-status { font-size: .66rem; font-weight: 850; line-height: 1; }
+    .calendar-status.done { color: #175c39; }
+    .calendar-status.omitted { color: #8b5200; }
+    .calendar-legend { display: flex; flex-wrap: wrap; gap: 8px 15px; margin: 14px 0 0; color: var(--muted); font-size: .78rem; }
+    .calendar-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .calendar-legend .calendar-mark { flex: 0 0 auto; }
+    .calendar-hint { margin: 9px 0 0; color: var(--muted); font-size: .82rem; }
     .sessions-heading { display: flex; justify-content: space-between; align-items: end; gap: 10px; margin: 24px 0 10px; }
     .sessions-heading h2 { margin: 0; font-size: 1.3rem; }
     .sessions-heading p { margin: 0; color: var(--muted); font-size: .9rem; }
     .session-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .session-card { min-width: 0; border: 1px solid var(--line); background: var(--card); border-radius: 15px; padding: 15px; }
+    .session-card { min-width: 0; border: 1px solid var(--line); background: var(--card); border-radius: 16px; padding: 17px; box-shadow: 0 3px 12px #18382908; scroll-margin-top: 16px; }
+    .session-card:focus { outline: 3px solid #2877b7; outline-offset: 3px; }
     .session-card.done { border-color: #75a78b; background: #f5fbf6; }
     .session-card.omitted { border-color: #d4ae7b; background: #fffbf2; }
     .session-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
@@ -125,11 +171,21 @@
     .dialog-help { color: var(--muted); font-size: .84rem; margin: 5px 0 0; }
     .dialog-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
     .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    input.visually-hidden { width: 1px; height: 1px; min-height: 1px; padding: 0; }
     #liveMessage { min-height: 24px; color: var(--green-dark); font-weight: 700; }
     @media (max-width: 720px) {
       .hero-top { display: block; }
+      .brand-lockup { align-items: center; }
+      .brand-smile { width: 58px; height: 58px; }
       .hero-badge { display: inline-block; margin-top: 14px; }
+      .hero { padding: 22px 0 24px; }
+      main { padding-top: 18px; }
       .toolbar { grid-template-columns: 1fr; }
+      .profile-editor { max-width: none; }
+      .calendar-day { min-height: 58px; padding: 5px 1px; }
+      .calendar-grid { gap: 3px; }
+      .calendar-body { padding: 13px 11px 15px; }
+      .calendar-legend { gap: 7px 11px; }
       .profile-edit-row { grid-template-columns: 1fr; }
       .toolbar-actions { justify-content: stretch; }
       .toolbar-actions .button { flex: 1 1 130px; }
@@ -142,6 +198,14 @@
       .sessions-heading { display: block; }
       .sessions-heading p { margin-top: 3px; }
     }
+    @media (max-width: 380px) {
+      .wrap { width: min(100% - 22px, 1120px); }
+      .calendar-day { min-height: 52px; }
+      .calendar-date { width: 25px; height: 25px; font-size: .82rem; }
+      .calendar-mark { width: 7px; height: 7px; }
+      .calendar-status { font-size: .6rem; }
+      .stat span { font-size: .72rem; }
+    }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
   </style>
 </head>
@@ -149,10 +213,18 @@
   <header class="hero">
     <div class="wrap">
       <div class="hero-top">
-        <div>
+        <div class="brand-lockup">
+          <svg class="brand-smile" viewBox="0 0 100 100" role="img" aria-label="Sonrisa amarilla">
+            <circle cx="50" cy="50" r="47" fill="#ffd52a"/>
+            <circle cx="35" cy="39" r="5.5" fill="#26352c"/>
+            <circle cx="65" cy="39" r="5.5" fill="#26352c"/>
+            <path d="M27 56c4 16 15 24 23 24s19-8 23-24" fill="none" stroke="#26352c" stroke-linecap="round" stroke-width="7"/>
+          </svg>
+          <div>
           <p class="eyebrow">Plan compartido · 7 dic 2026 — 16 may 2027</p>
           <h1>Camino a la maratón</h1>
           <p class="hero-copy">Entrenamientos claros, registro sencillo y una semana cada vez. El plan es una propuesta para revisar según sensaciones y orientación profesional; no es una garantía de resultado.</p>
+          </div>
         </div>
         <span class="hero-badge">Maratón · domingo 16 mayo 2027</span>
       </div>
@@ -187,14 +259,41 @@
       </div>
     </div>
 
-    <div class="profile-editor field">
-      <label for="profileLabelInput">Etiqueta local del perfil seleccionado</label>
+    <form class="profile-editor field" id="profileLabelForm" novalidate>
+      <label for="profileLabelInput">✎ Cambiar nombre del perfil seleccionado</label>
       <div class="profile-edit-row">
-        <input id="profileLabelInput" type="text" maxlength="30" autocomplete="off" placeholder="p. ej., Corredor/a A">
-        <button class="button secondary" id="saveProfileLabel" type="button">Guardar etiqueta</button>
+        <input id="profileLabelInput" type="text" maxlength="30" autocomplete="off" placeholder="Escribe un nombre (máx. 30 caracteres)" aria-describedby="profileLabelHelp profileLabelFeedback">
+        <button class="button secondary" id="saveProfileLabel" type="submit">Guardar nombre</button>
       </div>
-      <p class="dialog-help">La etiqueta se guarda únicamente en localStorage de este navegador y no se incluye al exportar registros.</p>
-    </div>
+      <p class="dialog-help" id="profileLabelHelp">Solo se guarda en este dispositivo; el nombre no se incluye al exportar.</p>
+      <p class="dialog-help" id="profileLabelFeedback" role="status" aria-live="polite"></p>
+    </form>
+
+    <details class="calendar-panel" id="monthlyCalendar">
+      <summary>
+        <span class="calendar-summary-title"><span class="calendar-icon" aria-hidden="true">▦</span><span>Calendario mensual</span></span>
+        <span class="summary-chevron" aria-hidden="true">⌄</span>
+      </summary>
+      <div class="calendar-body">
+        <div class="calendar-controls">
+          <h3 id="calendarMonthTitle" aria-live="polite"></h3>
+          <div class="calendar-nav">
+            <button type="button" id="previousMonth" aria-label="Mes anterior">‹</button>
+            <button type="button" id="nextMonth" aria-label="Mes siguiente">›</button>
+          </div>
+        </div>
+        <div class="calendar-grid" id="calendarGrid" role="group" aria-label="Días del mes"></div>
+        <div class="calendar-legend" aria-label="Leyenda del calendario">
+          <span><i class="calendar-mark run" aria-hidden="true"></i> Carrera</span>
+          <span><i class="calendar-mark quality" aria-hidden="true"></i> Calidad</span>
+          <span><i class="calendar-mark strength" aria-hidden="true"></i> Fuerza opcional</span>
+          <span><i class="calendar-mark rest" aria-hidden="true"></i> Descanso</span>
+          <span><b class="calendar-status done" aria-hidden="true">✓</b> Hecha</span>
+          <span><b class="calendar-status omitted" aria-hidden="true">!</b> Omitida</span>
+        </div>
+        <p class="calendar-hint">Selecciona un día para ir a su semana y sesión. La fuerza es opcional; el calendario muestra el plan, no una obligación.</p>
+      </div>
+    </details>
 
     <section class="week-summary" aria-labelledby="weekTitle">
       <div class="summary-head">
@@ -365,6 +464,8 @@
     const dialog = $("logDialog");
     let activeSession = null;
     let data = loadData();
+    let calendarMonth = new Date(Date.UTC(2026, 11, 1));
+    let selectedCalendarDate = weekStart(1);
 
     function freshData() {
       return {
@@ -536,6 +637,7 @@
       $("weekProgress").value = doneRuns.length;
       $("weekProgress").setAttribute("aria-label", `${doneRuns.length} de ${runSessions.length} sesiones de carrera completadas`);
       renderSessions(person, weekNumber);
+      renderCalendar();
     }
     function renderSessions(person, weekNumber) {
       const filter = statusFilter.value;
@@ -558,8 +660,8 @@
         } else if (!session.trackable) {
           action = `<span class="session-detail">No hay carrera programada.</span>`;
         }
-        cards.push(`<article class="session-card ${cardClass}" role="listitem">
-          <div class="session-top"><div><h3>${dayName} · ${session.title}</h3><p class="session-date">${escapeHTML(safeDate)}</p></div><span class="status ${statusClass}">${statusText}</span></div>
+        cards.push(`<article class="session-card ${cardClass}" id="session-card-${dayIndex}" role="listitem" aria-labelledby="session-title-${dayIndex}" tabindex="-1">
+          <div class="session-top"><div><h3 id="session-title-${dayIndex}">${dayName} · ${session.title}</h3><p class="session-date">${escapeHTML(safeDate)}</p></div><span class="status ${statusClass}">${statusText}</span></div>
           <p class="session-km">${kmLabel}</p>
           <p class="session-description">${session.description}</p>
           <p class="session-detail">${session.detail}</p>
@@ -568,6 +670,62 @@
       });
       grid.innerHTML = cards.length ? cards.join("") : `<div class="no-results" role="listitem">No hay sesiones que coincidan con este filtro.</div>`;
       grid.querySelectorAll("[data-edit]").forEach((button) => button.addEventListener("click", () => openLog(Number(button.dataset.edit))));
+    }
+    function monthKey(date) { return `${date.getUTCFullYear()}-${date.getUTCMonth()}`; }
+    function dateKey(date) { return `${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()}`; }
+    function renderCalendar() {
+      const monthName = new Intl.DateTimeFormat("es-ES", {month:"long", year:"numeric", timeZone:"UTC"}).format(calendarMonth);
+      const monthTitle = monthName.charAt(0).toLocaleUpperCase("es-ES") + monthName.slice(1);
+      $("calendarMonthTitle").textContent = monthTitle;
+      $("previousMonth").disabled = monthKey(calendarMonth) <= monthKey(new Date(Date.UTC(2026, 11, 1)));
+      $("nextMonth").disabled = monthKey(calendarMonth) >= monthKey(new Date(Date.UTC(2027, 4, 1)));
+      const gridElement = $("calendarGrid");
+      const labels = ["L","M","X","J","V","S","D"];
+      const firstDay = new Date(Date.UTC(calendarMonth.getUTCFullYear(), calendarMonth.getUTCMonth(), 1));
+      const daysInMonth = new Date(Date.UTC(calendarMonth.getUTCFullYear(), calendarMonth.getUTCMonth() + 1, 0)).getUTCDate();
+      const leadingDays = (firstDay.getUTCDay() + 6) % 7;
+      const cells = labels.map((label, index) => `<span class="calendar-weekday" aria-hidden="true">${label}</span>`);
+      for (let index = 0; index < leadingDays; index += 1) cells.push('<span aria-hidden="true"></span>');
+      const planStart = startDate.getTime();
+      const planEnd = new Date(Date.UTC(2027, 4, 16)).getTime();
+      const today = new Date();
+      const todayKey = dateKey(new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())));
+      for (let day = 1; day <= daysInMonth; day += 1) {
+        const date = new Date(Date.UTC(calendarMonth.getUTCFullYear(), calendarMonth.getUTCMonth(), day));
+        const dateTime = date.getTime();
+        const inPlan = dateTime >= planStart && dateTime <= planEnd;
+        const offset = Math.floor((dateTime - planStart) / 86400000);
+        const weekNumber = Math.floor(offset / 7) + 1;
+        const dayIndex = (date.getUTCDay() + 6) % 7;
+        const person = personSelect.value;
+        const session = inPlan ? makeSession(person, weekNumber, dayIndex) : null;
+        const log = inPlan && session.trackable ? readLog(person, weekNumber, dayIndex) : null;
+        const selected = dateKey(date) === dateKey(selectedCalendarDate);
+        const isToday = dateKey(date) === todayKey;
+        const type = !inPlan ? "" : session.type === "strength" ? "strength" : session.type === "run" && dayIndex === 1 && session.title.includes("Calidad") ? "quality" : session.type === "run" ? "run" : "rest";
+        const marker = type ? `<i class="calendar-mark ${type}" aria-hidden="true"></i>` : "";
+        const state = log?.status === "done" ? '<span class="calendar-status done" aria-hidden="true">✓</span>' : log?.status === "omitted" ? '<span class="calendar-status omitted" aria-hidden="true">!</span>' : "";
+        const dateLabel = new Intl.DateTimeFormat("es-ES", {weekday:"long", day:"numeric", month:"long", year:"numeric", timeZone:"UTC"}).format(date);
+        const info = !inPlan ? "Fuera del calendario del plan" : `${session.title}${session.km > 0 ? `, ${session.km} km` : ""}${session.type === "strength" ? ", opcional" : ""}${log ? `, ${log.status === "done" ? "hecha" : "omitida"}` : ""}`;
+        const classes = ["calendar-day", inPlan ? "has-plan" : "", selected ? "is-selected" : "", isToday ? "is-today" : ""].filter(Boolean).join(" ");
+        cells.push(`<button type="button" class="${classes}" data-calendar-date="${date.toISOString()}" aria-label="${escapeHTML(`${dateLabel}. ${info}`)}" aria-pressed="${selected}"${isToday ? ' aria-current="date"' : ""}${inPlan ? "" : " disabled"}><span class="calendar-date">${day}</span><span class="calendar-markers">${marker}${state}</span></button>`);
+      }
+      while (cells.length % 7 !== 0) cells.push('<span aria-hidden="true"></span>');
+      gridElement.innerHTML = cells.join("");
+      gridElement.querySelectorAll("[data-calendar-date]").forEach((button) => button.addEventListener("click", () => {
+        const date = new Date(button.dataset.calendarDate);
+        const offset = Math.floor((date.getTime() - planStart) / 86400000);
+        const weekNumber = Math.floor(offset / 7) + 1;
+        const dayIndex = (date.getUTCDay() + 6) % 7;
+        selectedCalendarDate = date;
+        calendarMonth = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1));
+        weekSelect.value = String(weekNumber);
+        statusFilter.value = "all";
+        render();
+        const target = $(`session-card-${dayIndex}`);
+        target?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"center"});
+        target?.focus({preventScroll:true});
+      }));
     }
     function openLog(dayIndex) {
       const person = personSelect.value;
@@ -586,25 +744,56 @@
       $("logStatus").focus();
     }
     function closeDialog() { dialog.close(); activeSession = null; }
-    weekSelect.addEventListener("change", render);
+    weekSelect.addEventListener("change", () => {
+      const start = weekStart(Number(weekSelect.value));
+      selectedCalendarDate = start;
+      calendarMonth = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth(), 1));
+      render();
+    });
     personSelect.addEventListener("change", render);
     statusFilter.addEventListener("change", render);
-    $("saveProfileLabel").addEventListener("click", () => {
+    $("previousMonth").addEventListener("click", () => {
+      calendarMonth = new Date(Date.UTC(calendarMonth.getUTCFullYear(), calendarMonth.getUTCMonth() - 1, 1));
+      renderCalendar();
+    });
+    $("nextMonth").addEventListener("click", () => {
+      calendarMonth = new Date(Date.UTC(calendarMonth.getUTCFullYear(), calendarMonth.getUTCMonth() + 1, 1));
+      renderCalendar();
+    });
+    $("profileLabelInput").addEventListener("input", () => {
+      $("profileLabelInput").setAttribute("aria-invalid", "false");
+      $("profileLabelFeedback").textContent = "";
+      $("profileLabelFeedback").removeAttribute("data-state");
+    });
+    $("profileLabelForm").addEventListener("submit", (event) => {
+      event.preventDefault();
       const person = personSelect.value;
       const label = $("profileLabelInput").value.trim().replace(/\s+/g," ");
       const otherProfile = PROFILE_IDS.find((profile) => profile !== person);
+      let feedback = "";
       if (!validProfileLabel(label)) {
-        showMessage("La etiqueta debe tener entre 1 y 30 caracteres.");
+        feedback = "Escribe un nombre de entre 1 y 30 caracteres.";
+        $("profileLabelInput").setAttribute("aria-invalid", "true");
+        $("profileLabelFeedback").dataset.state = "error";
+        $("profileLabelFeedback").textContent = feedback;
+        showMessage(feedback);
         return;
       }
       if (label.localeCompare(profileLabel(otherProfile), undefined, {sensitivity:"accent"}) === 0) {
-        showMessage("Usa una etiqueta distinta para cada perfil.");
+        feedback = "Usa un nombre diferente para cada perfil.";
+        $("profileLabelInput").setAttribute("aria-invalid", "true");
+        $("profileLabelFeedback").dataset.state = "error";
+        $("profileLabelFeedback").textContent = feedback;
+        showMessage(feedback);
         return;
       }
       const next = {...data, profileLabels:{...data.profileLabels,[person]:label}};
       if (saveData(next)) {
         render();
-        showMessage("Etiqueta guardada solo en este navegador; no se incluirá en la copia JSON.");
+        feedback = "Nombre guardado solo en este dispositivo.";
+        $("profileLabelFeedback").dataset.state = "success";
+        $("profileLabelFeedback").textContent = feedback;
+        showMessage(`${feedback} No se incluirá en la copia JSON.`);
       }
     });
     $("closeDialog").addEventListener("click", closeDialog);

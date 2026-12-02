@@ -1,7 +1,7 @@
 {
   "name": "Camino a la maratón · 2027",
   "short_name": "Maratón 2027",
-  "description": "Calendario de entrenamiento, registro local y guía para la maratón del 16 de mayo de 2027.",
+  "description": "Calendario mensual de entrenamiento, registro local y guía para la maratón del 16 de mayo de 2027.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
