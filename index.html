@@ -261,9 +261,10 @@
         </div>
         <p><strong>Cómo encajar Q en los km del martes:</strong> calienta con 10–15 minutos de trote fácil y movilidad dinámica; luego haz las repeticiones con recuperación suave solo entre ellas (sin añadir una recuperación final obligatoria); termina con 10 minutos fáciles. El total que marca el martes ya incluye calentamiento, trabajo, recuperaciones y vuelta a la calma. La app muestra el subtotal de trabajo + recuperaciones y el total semanal asignado. Como no se fija ritmo, la distancia recorrida durante los calentamientos varía: mantén los dos calentamientos/enfriamientos y reduce repeticiones para no superar el total indicado. Si el bloque no cabe, corre fácil en vez de saltarte calentamiento/enfriamiento o añadir kilómetros. Q5 reducido son 2 × 1 km con 400 m suaves entre ambos; Q1 reducido son 2 × 400 m con 200 m suaves entre ambos.</p>
         <h3>Otros días y recuperación</h3>
-        <p>El lunes y el jueves son rodajes fáciles. El miércoles se puede hacer fuerza general durante 20–35 minutos o descansar; viernes y sábado son descanso. La tirada larga del domingo es fácil, a ritmo de conversación. <strong>No superes 2 h 30 min:</strong> si ese límite llega antes de completar la distancia, termina ahí y registra lo realizado.</p>
+        <p>El lunes y el jueves son rodajes fáciles. El miércoles se puede hacer fuerza general durante 20–35 minutos o descansar; viernes y sábado son descanso. La tirada larga de entrenamiento del domingo es fácil, a ritmo de conversación. <strong>El tope absoluto es 3 horas:</strong> si llegas a ese tiempo antes de completar la distancia, detente, registra los km reales y no recuperes ni añadas después lo que falte. El rango de pico de 24–26 km es condicional, no una obligación; el tope de tiempo prevalece.</p>
         <p>Las semanas 4, 8, 12, 16 y 19 son de recuperación; 20–22 reducen carga antes de la carrera. Si se retrasa el plan, no comprimas semanas ni recuperes sesiones perdidas.</p>
-        <div class="note-box"><strong>Sobre la carga y el objetivo:</strong> la progresión parte de rodajes fáciles de 6–8 km: empieza con tres días de carrera y avanza a un máximo de cuatro, con semanas de descarga y reducción antes de la carrera. Los picos planificados para A y B son 45 y 46 km; tirada larga máxima de 22 km y una sesión de calidad semanal. Es un aumento moderado, no una garantía de preparación ni de sub-4:30. Ese objetivo requeriría aproximadamente 6:24 min/km de promedio y debe revisarse según la evolución y con orientación profesional.</div>
+        <div class="note-box"><strong>Sobre la carga y el objetivo:</strong> la progresión parte de rodajes fáciles de 6–8 km: empieza con tres días y avanza hasta cuatro, con descargas y taper. Los picos semanales planificados para A y B son 54 y 55 km; el pico condicional de tirada larga es 24 y 26 km respectivamente, con una sesión de calidad semanal. Es un aumento frente a los 45/46 km anteriores; no es una garantía de preparación ni de sub-4:30. El objetivo requeriría aproximadamente 6:24 min/km de promedio y debe revisarse según la evolución y con orientación profesional.</div>
+        <p>La maratón de la semana 23 es un evento, no una tirada larga de entrenamiento; la aplicación no prescribe un tiempo de carrera. El tope de 3 horas se refiere a las tiradas largas de entrenamiento.</p>
         <h3>RPE y percepción del esfuerzo</h3>
         <p>RPE significa esfuerzo percibido: 1 es muy suave y 10 es esfuerzo máximo. Puedes registrar el RPE y una nota breve, ambos opcionales. Los registros se quedan en este navegador y no cambian el plan automáticamente.</p>
       </div>
@@ -329,27 +330,27 @@
     const PROFILE_IDS = Object.keys(DEFAULT_PROFILE_LABELS);
     const rawWeeks = [
       [[7,0,7,8,22],[7,0,7,8,22]],
-      [[6,4,6,8,24],[6,4,6,8,24]],
-      [[6,5,6,9,26],[6,5,7,9,27]],
-      [[6,0,6,8,20],[6,0,6,8,20]],
-      [[7,5,7,10,29],[7,6,7,10,30]],
-      [[7,5,7,12,31],[7,6,7,12,32]],
-      [[7,6,7,13,33],[7,6,7,14,34]],
-      [[6,0,6,12,24],[6,0,6,12,24]],
-      [[7,6,7,15,35],[7,6,7,15,35]],
-      [[7,6,7,17,37],[7,6,7,17,37]],
-      [[7,6,7,19,39],[7,7,7,18,39]],
-      [[7,0,7,13,27],[7,0,7,14,28]],
-      [[7,6,7,20,40],[8,6,8,19,41]],
-      [[7,6,7,22,42],[8,6,8,21,43]],
-      [[8,6,8,22,44],[8,6,8,22,44]],
-      [[7,0,7,16,30],[7,0,7,16,30]],
-      [[8,6,8,20,42],[8,7,8,21,44]],
-      [[8,7,8,22,45],[8,8,8,22,46]],
-      [[7,0,7,20,34],[7,0,7,18,32]],
-      [[7,5,7,15,34],[7,5,7,15,34]],
-      [[6,4,6,12,28],[6,4,6,12,28]],
-      [[6,0,6,8,20],[6,0,6,8,20]],
+      [[6,5,6,9,26],[6,5,6,9,26]],
+      [[7,5,7,10,29],[7,5,7,10,29]],
+      [[7,0,7,8,22],[7,0,7,8,22]],
+      [[7,5,7,10,29],[7,6,7,11,31]],
+      [[8,6,8,12,34],[8,6,8,13,35]],
+      [[8,7,8,14,37],[8,7,8,15,38]],
+      [[8,0,8,11,27],[8,0,8,12,28]],
+      [[9,6,9,15,39],[9,6,9,16,40]],
+      [[9,7,9,17,42],[9,7,9,18,43]],
+      [[10,7,10,19,46],[10,7,10,20,47]],
+      [[8,0,8,14,30],[8,0,8,15,31]],
+      [[9,7,9,19,44],[9,7,9,21,46]],
+      [[10,7,10,21,48],[10,7,10,22,49]],
+      [[10,8,10,22,50],[10,8,10,24,52]],
+      [[9,4,9,18,40],[9,4,9,19,41]],
+      [[10,8,10,22,50],[10,8,10,24,52]],
+      [[11,8,11,24,54],[10,9,10,26,55]],
+      [[9,6,9,18,42],[9,6,9,20,44]],
+      [[9,6,9,16,40],[9,6,9,17,41]],
+      [[7,5,7,12,31],[7,5,7,13,32]],
+      [[5,0,5,8,18],[5,0,5,9,19]],
       [[4,4,0,42.2,50.2],[4,4,0,42.2,50.2]]
     ];
     const quality = {
@@ -500,8 +501,8 @@
         detail = "Semana 23: carrera el domingo 16 de mayo de 2027.";
       } else if (dayIndex === 6) {
         title = "Tirada larga fácil";
-        description = "Fácil y a ritmo de conversación. Límite máximo: 2 h 30 min.";
-        detail = "Si alcanzas 2 h 30 min antes de esta distancia, termina ahí y registra lo completado.";
+        description = "Fácil, conversación completa y RPE 2–4/10. Tope absoluto: 3 horas.";
+        detail = weekNumber === 18 ? `Pico condicional: ${km} km solo si la progresión y el tope de 3 horas lo permiten. Detente al cumplir 3 horas aunque hayas recorrido menos; registra los km reales y no recuperes ni añadas después lo que falte.` : `Si alcanzas 3 horas antes de completar ${km} km, detente ahí, registra los km reales y no añadas después lo que falte.`;
       }
       return {type:"run", km, title, description, detail, trackable:true};
     }
