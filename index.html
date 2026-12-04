@@ -98,6 +98,8 @@
     .progress-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; margin-top: 16px; font-size: .9rem; }
     .progress-row strong { text-align: right; }
     progress { width: 100%; height: 12px; grid-column: 1 / -1; accent-color: var(--green); }
+    .plan-progress { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .progress-caption { grid-column: 1 / -1; color: var(--muted); font-size: .86rem; }
     .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
     .stat { border-radius: 12px; background: #f1f5f0; padding: 10px 12px; }
     .stat strong { display: block; font-size: 1.25rem; line-height: 1.3; }
@@ -140,6 +142,12 @@
     .sessions-heading { display: flex; justify-content: space-between; align-items: end; gap: 10px; margin: 24px 0 10px; }
     .sessions-heading h2 { margin: 0; font-size: 1.3rem; }
     .sessions-heading p { margin: 0; color: var(--muted); font-size: .9rem; }
+    .week-session-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+    .week-session-tools .field { min-width: 150px; }
+    .week-session-tools .button { min-height: 44px; }
+    .workout-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .session-card.custom-workout { border-style: dashed; }
+    .session-card.deleted-session { border-style: dashed; background: #f5f5f2; color: var(--muted); }
     .session-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .session-card { min-width: 0; border: 1px solid var(--line); background: var(--card); border-radius: 16px; padding: 17px; box-shadow: 0 3px 12px #18382908; scroll-margin-top: 16px; }
     .session-card:focus { outline: 3px solid #2877b7; outline-offset: 3px; }
@@ -211,6 +219,11 @@
       .stat strong { font-size: 1.08rem; }
       .sessions-heading { display: block; }
       .sessions-heading p { margin-top: 3px; }
+      .week-session-tools { display: grid; grid-template-columns: 1fr; margin-top: 10px; }
+      .week-session-tools .field { min-width: 0; }
+      .week-session-tools .button { width: 100%; }
+      .workout-actions { width: 100%; }
+      .workout-actions .button { flex: 1 1 120px; }
     }
     @media (max-width: 380px) {
       .wrap { width: min(100% - 22px, 1120px); }
@@ -246,7 +259,7 @@
   </header>
 
   <main class="wrap">
-    <p class="privacy-note"><strong>Privacidad:</strong> registros y horarios se guardan solo en este navegador y dispositivo. No hay cuenta ni sincronización entre teléfonos. Usa Exportar e Importar JSON para pasar una copia manualmente; ese archivo puede contener notas personales.</p>
+    <p class="privacy-note"><strong>Privacidad:</strong> registros, horarios y ediciones se guardan solo en este navegador y dispositivo. No hay cuenta ni sincronización entre teléfonos. Usa Exportar e Importar JSON para pasar una copia manualmente; ese archivo puede contener notas personales.</p>
 
     <section id="safetyNote" class="alert" aria-labelledby="safetyNoteTitle">
       <h2 id="safetyNoteTitle">Seguridad y uso responsable</h2>
@@ -340,8 +353,14 @@
         <strong id="progressLabel"></strong>
         <progress id="weekProgress" max="4" value="0" aria-label="Sesiones de carrera completadas esta semana"></progress>
       </div>
+      <div class="progress-row plan-progress">
+        <span>Preparación de maratón</span>
+        <strong id="planProgressLabel">0%</strong>
+        <progress id="planProgress" max="100" value="0" aria-label="Porcentaje de entrenamientos de carrera del plan completados"></progress>
+        <span id="planProgressCount" class="progress-caption"></span>
+      </div>
       <div class="stats">
-        <div class="stat"><strong id="plannedKm">—</strong><span>km planificados</span></div>
+        <div class="stat"><strong id="plannedKm">—</strong><span id="plannedKmLabel">km planificados</span></div>
         <div class="stat"><strong id="completedKm">—</strong><span>km marcados como hechos</span></div>
         <div class="stat"><strong id="peakInfo">—</strong><span>pico semanal del plan</span></div>
       </div>
@@ -349,14 +368,18 @@
 
     <div class="sessions-heading">
       <h2>Sesiones de la semana</h2>
-      <div class="field">
-        <label for="statusFilter">Mostrar</label>
-        <select id="statusFilter" aria-label="Filtrar sesiones por estado">
-          <option value="all">Todas las sesiones</option>
-          <option value="pending">Pendientes</option>
-          <option value="done">Hechas</option>
-          <option value="omitted">Omitidas</option>
-        </select>
+      <div class="week-session-tools">
+        <div class="field">
+          <label for="statusFilter">Mostrar</label>
+          <select id="statusFilter" aria-label="Filtrar sesiones por estado">
+            <option value="all">Todas las sesiones</option>
+            <option value="pending">Pendientes</option>
+            <option value="done">Hechas</option>
+            <option value="omitted">Omitidas</option>
+          </select>
+        </div>
+        <button type="button" class="button" id="addWorkoutButton">Añadir entrenamiento</button>
+        <button type="button" class="button secondary" id="resetWeekWorkouts">Restaurar sesiones originales</button>
       </div>
     </div>
     <div class="session-grid" id="sessionGrid" role="list" aria-label="Sesiones de la semana"></div>
@@ -460,6 +483,38 @@
     </form>
   </dialog>
 
+  <dialog id="workoutDialog" aria-labelledby="workoutDialogTitle" aria-describedby="workoutDialogHelp">
+    <form class="dialog-inner" id="workoutForm">
+      <div class="dialog-head">
+        <div><h2 id="workoutDialogTitle">Añadir entrenamiento</h2><p class="session-date" id="workoutDialogHelp"></p></div>
+        <button type="button" class="icon-button" id="closeWorkoutDialog" aria-label="Cerrar">×</button>
+      </div>
+      <div class="dialog-section">
+        <label for="workoutTitle">Nombre del entrenamiento</label>
+        <input id="workoutTitle" type="text" maxlength="60" required>
+      </div>
+      <div class="dialog-section">
+        <label for="workoutKm">Distancia (km)</label>
+        <input id="workoutKm" type="number" min="0.1" max="100" step="0.1" inputmode="decimal" required>
+      </div>
+      <div class="dialog-section">
+        <label for="workoutDay">Día de esta semana</label>
+        <select id="workoutDay" required></select>
+      </div>
+      <div class="dialog-section">
+        <label for="workoutNote">Nota opcional</label>
+        <textarea id="workoutNote" maxlength="300" placeholder="Indicaciones personales (opcional)"></textarea>
+        <p class="dialog-help" id="workoutDialogHelpNote">Los entrenamientos añadidos son fáciles por defecto. Cambiar una sesión no altera las instrucciones originales; puedes restaurarla.</p>
+      </div>
+      <p class="dialog-help" id="workoutFeedback" role="status" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button type="submit" class="button">Guardar entrenamiento</button>
+        <button type="button" class="button secondary" id="resetWorkoutEdit" hidden>Restaurar sesión original</button>
+        <button type="button" class="button secondary" id="cancelWorkoutDialog">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
   <script>
     "use strict";
     const STORAGE_KEY = "maraton-plan-local-v1";
@@ -546,27 +601,92 @@
       }
       return normalized;
     }
+    function workoutIdKey(profile,weekNumber,slotId) { return `${profile}-w${weekNumber}-d${slotId}`; }
+    function customWeekKey(profile,weekNumber) { return `${profile}-w${weekNumber}`; }
+    function normalizeWorkoutEdits(value) {
+      if (value === undefined || value === null) return {};
+      if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+      const normalized = {};
+      for (const [key, edit] of Object.entries(value)) {
+        const match = key.match(/^(runner-[ab])-w([1-9]|1\d|2[0-3])-d(0|1|3|6)$/);
+        if (!match || !edit || typeof edit !== "object" || Array.isArray(edit)) return null;
+        const profileIndex = match[1] === "runner-a" ? 0 : 1;
+        const weekNumber = Number(match[2]);
+        const slot = Number(match[3]);
+        if (rawWeeks[weekNumber - 1][profileIndex][planIndexBySlot[slot]] <= 0 ||
+            typeof edit.title !== "string" || edit.title.trim().length < 1 || edit.title.trim().length > 60 ||
+            typeof edit.km !== "number" || !Number.isFinite(edit.km) || edit.km < 0.1 || edit.km > 100 ||
+            typeof (edit.note || "") !== "string" || (edit.note || "").length > 300) return null;
+        normalized[key] = {title:edit.title.trim(),km:edit.km,note:edit.note || ""};
+      }
+      return normalized;
+    }
+    function normalizeDeletedWorkouts(value) {
+      if (value === undefined || value === null) return [];
+      if (!Array.isArray(value)) return null;
+      const normalized = [];
+      for (const key of value) {
+        const match = typeof key === "string" && key.match(/^(runner-[ab])-w([1-9]|1\d|2[0-3])-d(0|1|3|6)$/);
+        if (!match) return null;
+        const profileIndex = match[1] === "runner-a" ? 0 : 1;
+        if (rawWeeks[Number(match[2]) - 1][profileIndex][planIndexBySlot[Number(match[3])]] <= 0 || normalized.includes(key)) return null;
+        normalized.push(key);
+      }
+      return normalized;
+    }
+    function normalizeCustomWorkouts(value) {
+      if (value === undefined || value === null) return {};
+      if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+      const normalized = {};
+      const ids = new Set();
+      for (const [key, list] of Object.entries(value)) {
+        if (!/^runner-[ab]-w([1-9]|1\d|2[0-3])$/.test(key) || !Array.isArray(list)) return null;
+        const cleanList = [];
+        for (const workout of list) {
+          if (!workout || typeof workout !== "object" || Array.isArray(workout) ||
+              typeof workout.id !== "string" || !/^custom-[a-z0-9-]{8,50}$/.test(workout.id) || ids.has(workout.id) ||
+              typeof workout.title !== "string" || workout.title.trim().length < 1 || workout.title.trim().length > 60 ||
+              typeof workout.km !== "number" || !Number.isFinite(workout.km) || workout.km < 0.1 || workout.km > 100 ||
+              !Number.isInteger(workout.dayIndex) || workout.dayIndex < 0 || workout.dayIndex > 6 ||
+              typeof (workout.note || "") !== "string" || (workout.note || "").length > 300) return null;
+          ids.add(workout.id);
+          cleanList.push({id:workout.id,title:workout.title.trim(),km:workout.km,dayIndex:workout.dayIndex,note:workout.note || ""});
+        }
+        normalized[key] = cleanList;
+      }
+      return normalized;
+    }
+    function isValidLogKey(key,customWorkouts) {
+      if (/^runner-[ab]-w([1-9]|1\d|2[0-3])-d[0-6]$/.test(key)) return true;
+      const match = key.match(/^(runner-[ab])-w([1-9]|1\d|2[0-3])-(custom-[a-z0-9-]{8,50})$/);
+      return Boolean(match && (customWorkouts[customWeekKey(match[1],Number(match[2]))] || []).some((workout) => workout.id === match[3]));
+    }
     function scheduleOverrideKey(profile, weekNumber, slot) { return `${profile}-w${weekNumber}-d${slot}`; }
     function scheduledDay(profile, weekNumber, slot, preferences, overrides) {
       if (weekNumber === 23 && slot === 6) return 6;
       const override = overrides[scheduleOverrideKey(profile, weekNumber, slot)];
       return override === undefined ? preferences[profile][String(slot)] : override;
     }
-    function findScheduleConflict(profile, weekNumber, preferences, overrides) {
+    function findScheduleConflict(profile, weekNumber, preferences, overrides, workoutEdits = {}, deletedWorkouts = [], customWorkouts = {}) {
       const plan = rawWeeks[weekNumber - 1][profile === "runner-a" ? 0 : 1];
       const occupied = new Map();
       for (const slot of runSlots) {
-        if (plan[planIndexBySlot[slot]] <= 0) continue;
+        const id = workoutIdKey(profile,weekNumber,slot);
+        if (plan[planIndexBySlot[slot]] <= 0 || deletedWorkouts.includes(id)) continue;
         const day = scheduledDay(profile, weekNumber, slot, preferences, overrides);
         if (occupied.has(day)) return {day, slots:[occupied.get(day), slot]};
         occupied.set(day, slot);
       }
+      for (const workout of customWorkouts[customWeekKey(profile,weekNumber)] || []) {
+        if (occupied.has(workout.dayIndex)) return {day:workout.dayIndex,slots:[occupied.get(workout.dayIndex),workout.id]};
+        occupied.set(workout.dayIndex,workout.id);
+      }
       return null;
     }
-    function findAnyScheduleConflict(preferences, overrides) {
+    function findAnyScheduleConflict(preferences, overrides, workoutEdits = {}, deletedWorkouts = [], customWorkouts = {}) {
       for (const profile of PROFILE_IDS) {
         for (let weekNumber = 1; weekNumber <= rawWeeks.length; weekNumber += 1) {
-          const conflict = findScheduleConflict(profile, weekNumber, preferences, overrides);
+          const conflict = findScheduleConflict(profile, weekNumber, preferences, overrides, workoutEdits, deletedWorkouts, customWorkouts);
           if (conflict) return {profile, weekNumber, ...conflict};
         }
       }
@@ -574,11 +694,14 @@
     }
     function freshData() {
       return {
-        schemaVersion: 2,
+        schemaVersion: 3,
         profileLabels: {...DEFAULT_PROFILE_LABELS},
         logs: {},
         schedulePreferences: defaultSchedulePreferences(),
-        weekOverrides: {}
+        weekOverrides: {},
+        workoutEdits: {},
+        deletedWorkouts: [],
+        customWorkouts: {}
       };
     }
     function profileLabel(profile) { return data.profileLabels[profile] || DEFAULT_PROFILE_LABELS[profile]; }
@@ -595,7 +718,7 @@
         const saved = localStorage.getItem(STORAGE_KEY);
         if (!saved) return freshData();
         const parsed = JSON.parse(saved);
-        if (!parsed || ![1,2].includes(parsed.schemaVersion) || typeof parsed.logs !== "object" || parsed.logs === null || Array.isArray(parsed.logs)) return freshData();
+        if (!parsed || ![1,2,3].includes(parsed.schemaVersion) || typeof parsed.logs !== "object" || parsed.logs === null || Array.isArray(parsed.logs)) return freshData();
         const clean = freshData();
         if (parsed.profileLabels && typeof parsed.profileLabels === "object" && !Array.isArray(parsed.profileLabels)) {
           PROFILE_IDS.forEach((profile) => {
@@ -603,18 +726,25 @@
           });
         }
         Object.entries(parsed.logs).forEach(([key, value]) => {
-          if (validLog(value) && /^runner-[ab]-w([1-9]|1\d|2[0-3])-d[0-6]$/.test(key)) {
-            clean.logs[key] = {status:value.status, rpe:value.rpe ?? null, completedKm:value.completedKm ?? null, note:value.note || ""};
-          }
+          if (validLog(value) && typeof key === "string") clean.logs[key] = {status:value.status, rpe:value.rpe ?? null, completedKm:value.completedKm ?? null, note:value.note || ""};
         });
         const preferences = normalizeSchedulePreferences(parsed.schedulePreferences);
         const overrides = normalizeWeekOverrides(parsed.weekOverrides);
-        if (preferences && overrides && !findAnyScheduleConflict(preferences, overrides)) {
+        const workoutEdits = normalizeWorkoutEdits(parsed.workoutEdits);
+        const deletedWorkouts = normalizeDeletedWorkouts(parsed.deletedWorkouts);
+        const customWorkouts = normalizeCustomWorkouts(parsed.customWorkouts);
+        const conflictingWorkoutState = workoutEdits && deletedWorkouts && deletedWorkouts.some((key) => workoutEdits[key] || overrides?.[key]);
+        if (preferences && overrides && workoutEdits && deletedWorkouts && customWorkouts && !conflictingWorkoutState &&
+            !findAnyScheduleConflict(preferences, overrides, workoutEdits, deletedWorkouts, customWorkouts)) {
           clean.schedulePreferences = preferences;
           clean.weekOverrides = overrides;
+          clean.workoutEdits = workoutEdits;
+          clean.deletedWorkouts = deletedWorkouts;
+          clean.customWorkouts = customWorkouts;
         } else {
-          showMessage("El horario guardado tenía un conflicto; se restauraron los días originales. Tus registros se conservaron.");
+          showMessage("El horario o los entrenamientos guardados tenían un conflicto o formato inválido; se restauraron los valores originales. Tus registros se conservaron.");
         }
+        Object.entries(clean.logs).forEach(([key]) => { if (!isValidLogKey(key,clean.customWorkouts)) delete clean.logs[key]; });
         const normalized = JSON.stringify(clean);
         if (saved !== normalized) {
           try {
@@ -661,7 +791,11 @@
       if (weekNumber <= 18) return "Desarrollo";
       return "Descarga";
     }
-    function logKey(person, weekNumber, dayIndex) { return `${person}-w${weekNumber}-d${dayIndex}`; }
+    function logKey(person, weekNumber, slotId) {
+      return typeof slotId === "string" && slotId.startsWith("custom-")
+        ? `${person}-w${weekNumber}-${slotId}`
+        : `${person}-w${weekNumber}-d${slotId}`;
+    }
     function readLog(person, weekNumber, dayIndex) { return data.logs[logKey(person, weekNumber, dayIndex)] || null; }
     function qualityDetails(sessionType, totalKm) {
       const code = sessionType.split(" ")[0];
@@ -716,17 +850,52 @@
       return {type:"run", km, title, description, detail, trackable:true};
     }
     function expectedRuns(person, weekNumber) {
-      return runSlots.map((slotId) => ({
-        slotId,
-        dayIndex:scheduledDay(person,weekNumber,slotId,data.schedulePreferences,data.weekOverrides),
-        session:makeSession(person,weekNumber,slotId)
-      })).filter(({session}) => session.type === "run" && session.km > 0);
+      const profileIndex = person === "runner-a" ? 0 : 1;
+      const plan = rawWeeks[weekNumber - 1][profileIndex];
+      const entries = runSlots.flatMap((slotId) => {
+        const id = workoutIdKey(person,weekNumber,slotId);
+        if (plan[planIndexBySlot[slotId]] <= 0 || data.deletedWorkouts.includes(id)) return [];
+        const base = makeSession(person,weekNumber,slotId);
+        const edit = data.workoutEdits[id];
+        let session = base;
+        if (edit) {
+          session = {...base,title:edit.title,km:edit.km};
+          if (quality[person][weekNumber - 1].includes("Q") && slotId === 1) {
+            const instructions = qualityDetails(quality[person][weekNumber - 1],edit.km);
+            session.description = instructions.description;
+            session.detail = instructions.detail;
+          }
+          if (edit.note) session.detail = `${session.detail} Nota: ${edit.note}`;
+        }
+        return [{slotId,dayIndex:scheduledDay(person,weekNumber,slotId,data.schedulePreferences,data.weekOverrides),session,kind:"run",custom:false}];
+      });
+      for (const workout of data.customWorkouts[customWeekKey(person,weekNumber)] || []) {
+        entries.push({
+          slotId:workout.id,
+          dayIndex:workout.dayIndex,
+          kind:"run",
+          custom:true,
+          session:{
+            type:"run",km:workout.km,title:workout.title,
+            description:"Entrenamiento adicional fácil: conversación completa, RPE 2–4/10. No añadas intensidad no indicada.",
+            detail:workout.note || "Entrenamiento añadido por ti para esta semana.",
+            trackable:true
+          }
+        });
+      }
+      return entries;
     }
     function sessionsForDay(person, weekNumber, dayIndex) {
       const entries = expectedRuns(person,weekNumber).filter((entry) => entry.dayIndex === dayIndex).map((entry) => ({...entry, kind:"run"}));
       if (dayIndex === 2) entries.push({slotId:2, dayIndex, kind:"strength", session:makeSession(person,weekNumber,2)});
       if (entries.length) return entries;
       return [{slotId:dayIndex, dayIndex, kind:"rest", session:{type:"rest",km:0,title:"Descanso",description:"Día de descanso.",detail:"Recuperación sin sesión programada.",trackable:false}}];
+    }
+    function hasWeekWorkoutChanges(person,weekNumber) {
+      const prefix = `${person}-w${weekNumber}-`;
+      return Object.keys(data.workoutEdits).some((key) => key.startsWith(prefix)) ||
+        data.deletedWorkouts.some((key) => key.startsWith(prefix)) ||
+        (data.customWorkouts[customWeekKey(person,weekNumber)] || []).length > 0;
     }
     function showMessage(message) { $("liveMessage").textContent = message; }
     function escapeHTML(value) {
@@ -746,10 +915,13 @@
       const runCount = expectedRuns(person, weekNumber).length;
       $("weekSubtitle").textContent = `${profileLabel(person)} · ${weekNumber === 23 ? "Maratón el domingo 16 de mayo" : `${runCount} días de carrera · miércoles fuerza opcional o descanso`}`;
       $("phaseBadge").textContent = weekPhase(weekNumber);
-      $("plannedKm").textContent = `${plan[4]} km`;
+      const runSessions = expectedRuns(person, weekNumber);
+      const weekKm = runSessions.reduce((total,item) => total + item.session.km,0);
+      $("plannedKm").textContent = `${Number(weekKm.toFixed(1))} km`;
+      const planChanged = hasWeekWorkoutChanges(person,weekNumber) || Math.abs(weekKm-plan[4]) > 0.001;
+      $("plannedKmLabel").textContent = planChanged ? "km de esta semana (editada)" : "km planificados";
       const trainingPeak = Math.max(...rawWeeks.slice(0,22).map((week) => week[profileIndex][4]));
       $("peakInfo").textContent = `${trainingPeak} km`;
-      const runSessions = expectedRuns(person, weekNumber);
       const doneRuns = runSessions.filter(({slotId}) => readLog(person,weekNumber,slotId)?.status === "done");
       const completedKm = runSessions.reduce((sum, item) => {
         const log = readLog(person, weekNumber, item.slotId);
@@ -762,6 +934,19 @@
       $("weekProgress").max = runSessions.length;
       $("weekProgress").value = doneRuns.length;
       $("weekProgress").setAttribute("aria-label", `${doneRuns.length} de ${runSessions.length} sesiones de carrera completadas`);
+      let totalRuns = 0;
+      let totalDone = 0;
+      for (let week = 1; week <= rawWeeks.length; week += 1) {
+        const workouts = expectedRuns(person,week);
+        totalRuns += workouts.length;
+        totalDone += workouts.filter(({slotId}) => readLog(person,week,slotId)?.status === "done").length;
+      }
+      const planPercent = totalRuns ? Math.round(totalDone / totalRuns * 100) : 0;
+      $("planProgress").value = planPercent;
+      $("planProgressLabel").textContent = `${planPercent}%`;
+      $("planProgressCount").textContent = `${totalDone} de ${totalRuns} entrenamientos de carrera del plan completados · perfil ${profileLabel(person)}`;
+      $("planProgress").setAttribute("aria-label", `${planPercent} por ciento: ${totalDone} de ${totalRuns} entrenamientos de carrera completados en el plan de ${profileLabel(person)}`);
+      $("resetWeekWorkouts").disabled = !hasWeekWorkoutChanges(person,weekNumber);
       renderSessions(person, weekNumber);
       renderCalendar();
     }
@@ -771,7 +956,7 @@
       weekdays.forEach((dayName, dayIndex) => {
         const date = new Date(weekStart(weekNumber).getTime() + dayIndex * 86400000);
         const safeDate = new Intl.DateTimeFormat("es-ES", {day:"numeric", month:"long", year:"numeric", timeZone:"UTC"}).format(date);
-        sessionsForDay(person,weekNumber,dayIndex).forEach(({slotId,session,kind}) => {
+        sessionsForDay(person,weekNumber,dayIndex).forEach(({slotId,session,kind,custom}) => {
           const log = kind === "rest" ? null : readLog(person,weekNumber,slotId);
           const status = log ? log.status : "pending";
           if (session.trackable && filter !== "all" && status !== filter) return;
@@ -783,20 +968,25 @@
           const cardId = `session-card-${dayIndex}-${slotId}`;
           const titleId = `session-title-${dayIndex}-${slotId}`;
           const actions = session.trackable
-            ? `<div class="session-actions"><button type="button" class="button small" data-edit="${slotId}" data-display-day="${dayIndex}" aria-label="${log ? "Editar registro" : "Registrar"}: ${escapeHTML(session.title)}, ${dayName}, ${escapeHTML(safeDate)}">${log ? "Editar registro" : "Registrar"}</button>${kind === "run" && !(weekNumber === 23 && slotId === 6) ? `<button type="button" class="button small secondary" data-move="${slotId}" aria-label="Mover ${escapeHTML(session.title)} esta semana">${data.weekOverrides[scheduleOverrideKey(person,weekNumber,slotId)] === undefined ? "Mover esta semana" : "Cambiar día"}</button>` : ""}</div>`
+            ? `<div class="session-actions"><button type="button" class="button small" data-edit="${slotId}" data-display-day="${dayIndex}" aria-label="${log ? "Editar registro" : "Registrar"}: ${escapeHTML(session.title)}, ${dayName}, ${escapeHTML(safeDate)}">${log ? "Editar registro" : "Registrar"}</button>${kind === "run" ? `<button type="button" class="button small secondary" data-workout-edit="${slotId}" data-workout-day="${dayIndex}" aria-label="Editar entrenamiento: ${escapeHTML(session.title)}">Editar entrenamiento</button><button type="button" class="button small secondary" data-workout-delete="${slotId}" aria-label="Eliminar entrenamiento: ${escapeHTML(session.title)}">Eliminar</button>${!(weekNumber === 23 && slotId === 6) && !custom ? `<button type="button" class="button small secondary" data-move="${slotId}" aria-label="Mover ${escapeHTML(session.title)} esta semana">${data.weekOverrides[scheduleOverrideKey(person,weekNumber,slotId)] === undefined ? "Mover esta semana" : "Cambiar día"}</button>` : ""}` : ""}</div>`
             : `<span class="session-detail">No hay carrera programada.</span>`;
           cards.push(`<article class="session-card ${cardClass}" id="${cardId}" role="listitem" aria-labelledby="${titleId}" tabindex="-1">
-            <div class="session-top"><div><h3 id="${titleId}">${dayName} · ${session.title}</h3><p class="session-date">${escapeHTML(safeDate)}</p></div><span class="status ${statusClass}">${statusText}</span></div>
+            <div class="session-top"><div><h3 id="${titleId}">${dayName} · ${escapeHTML(session.title)}${custom ? " · Añadido" : ""}</h3><p class="session-date">${escapeHTML(safeDate)}</p></div><span class="status ${statusClass}">${statusText}</span></div>
             <p class="session-km">${kmLabel}</p>
-            <p class="session-description">${session.description}</p>
-            <p class="session-detail">${session.detail}</p>
+            <p class="session-description">${escapeHTML(session.description)}</p>
+            <p class="session-detail">${escapeHTML(session.detail)}</p>
             <div class="session-footer"><span class="log-meta">${escapeHTML(logMeta || (log?.note ? "Nota guardada" : ""))}</span>${actions}</div>
           </article>`);
         });
       });
       grid.innerHTML = cards.length ? cards.join("") : `<div class="no-results" role="listitem">No hay sesiones que coincidan con este filtro.</div>`;
-      grid.querySelectorAll("[data-edit]").forEach((button) => button.addEventListener("click", () => openLog(Number(button.dataset.edit),Number(button.dataset.displayDay))));
+      grid.querySelectorAll("[data-edit]").forEach((button) => button.addEventListener("click", () => {
+        const slotId = button.dataset.edit.startsWith("custom-") ? button.dataset.edit : Number(button.dataset.edit);
+        openLog(slotId,Number(button.dataset.displayDay));
+      }));
       grid.querySelectorAll("[data-move]").forEach((button) => button.addEventListener("click", () => openMove(Number(button.dataset.move))));
+      grid.querySelectorAll("[data-workout-edit]").forEach((button) => button.addEventListener("click", () => openWorkoutEditor(button.dataset.workoutEdit,Number(button.dataset.workoutDay))));
+      grid.querySelectorAll("[data-workout-delete]").forEach((button) => button.addEventListener("click", () => deleteWorkout(button.dataset.workoutDelete)));
     }
     function monthKey(date) { return `${date.getUTCFullYear()}-${date.getUTCMonth()}`; }
     function dateKey(date) { return `${date.getUTCFullYear()}-${date.getUTCMonth()}-${date.getUTCDate()}`; }
@@ -865,7 +1055,7 @@
       const person = personSelect.value;
       activeSession = {person, weekNumber:Number(weekSelect.value), slotId, dayIndex};
       const date = new Date(weekStart(activeSession.weekNumber).getTime() + dayIndex * 86400000);
-      const session = makeSession(person, activeSession.weekNumber, slotId);
+      const session = expectedRuns(person,activeSession.weekNumber).find((item) => String(item.slotId) === String(slotId))?.session || makeSession(person, activeSession.weekNumber, slotId);
       $("dialogTitle").textContent = `${weekdays[dayIndex]} · ${session.title}`;
       $("dialogSubtitle").textContent = `${profileLabel(person)} · Semana ${activeSession.weekNumber} · ${formatDate(date)} · ${session.km || 0} km`;
       const log = readLog(person, activeSession.weekNumber, slotId);
@@ -902,7 +1092,7 @@
       const key = scheduleOverrideKey(person,weekNumber,slotId);
       if (targetDay === data.schedulePreferences[person][String(slotId)]) delete nextOverrides[key];
       else nextOverrides[key] = targetDay;
-      const conflict = findScheduleConflict(person,weekNumber,data.schedulePreferences,nextOverrides);
+      const conflict = findScheduleConflict(person,weekNumber,data.schedulePreferences,nextOverrides,data.workoutEdits,data.deletedWorkouts,data.customWorkouts);
       if (conflict) {
         $("moveFeedback").dataset.state = "error";
         $("moveFeedback").textContent = `Conflicto: ya hay otra carrera el ${weekdays[targetDay].toLowerCase()}. Elige otro día.`;
@@ -916,6 +1106,155 @@
         showMessage(`Sesión movida al ${weekdays[targetDay].toLowerCase()} de esta semana. Su registro se conserva.`);
       }
     }
+    let activeWorkoutEdit = null;
+    function openWorkoutEditor(slotId,dayIndex) {
+      const person = personSelect.value;
+      const weekNumber = Number(weekSelect.value);
+      const custom = String(slotId).startsWith("custom-");
+      const workout = custom
+        ? (data.customWorkouts[customWeekKey(person,weekNumber)] || []).find((item) => item.id === slotId)
+        : expectedRuns(person,weekNumber).find((item) => item.slotId === Number(slotId));
+      if (!workout) return;
+      activeWorkoutEdit = {kind:custom ? "custom" : "planned",person,weekNumber,slotId:custom ? slotId : Number(slotId)};
+      const key = workoutIdKey(person,weekNumber,Number(slotId));
+      const savedEdit = custom ? workout : data.workoutEdits[key];
+      $("workoutDialogTitle").textContent = custom ? "Editar entrenamiento añadido" : "Editar entrenamiento de esta semana";
+      $("workoutDialogHelp").textContent = `${profileLabel(person)} · Semana ${weekNumber}. Los registros siguen unidos a esta sesión.`;
+      $("workoutTitle").value = custom ? workout.title : savedEdit?.title || workout.session.title;
+      $("workoutKm").value = custom ? workout.km : savedEdit?.km ?? workout.session.km;
+      $("workoutNote").value = custom ? workout.note : savedEdit?.note || "";
+      $("workoutDay").value = String(custom ? workout.dayIndex : dayIndex);
+      $("resetWorkoutEdit").hidden = custom || !data.workoutEdits[key];
+      $("workoutFeedback").textContent = "";
+      $("workoutFeedback").removeAttribute("data-state");
+      $("workoutDialog").showModal();
+      $("workoutTitle").focus();
+    }
+    function openNewWorkout() {
+      const person = personSelect.value;
+      const weekNumber = Number(weekSelect.value);
+      activeWorkoutEdit = {kind:"new",person,weekNumber};
+      $("workoutDialogTitle").textContent = "Añadir entrenamiento fácil";
+      $("workoutDialogHelp").textContent = `${profileLabel(person)} · Semana ${weekNumber}. Se guardará solo en esta semana.`;
+      $("workoutTitle").value = "Entrenamiento adicional";
+      $("workoutKm").value = "5";
+      $("workoutNote").value = "";
+      const occupied = new Set(expectedRuns(person,weekNumber).map((item) => item.dayIndex));
+      const available = weekdays.findIndex((_,day) => !occupied.has(day));
+      $("workoutDay").value = String(available < 0 ? 0 : available);
+      $("resetWorkoutEdit").hidden = true;
+      $("workoutFeedback").textContent = "";
+      $("workoutFeedback").removeAttribute("data-state");
+      $("workoutDialog").showModal();
+      $("workoutTitle").focus();
+    }
+    function closeWorkoutDialog() { $("workoutDialog").close(); activeWorkoutEdit = null; }
+    function saveWorkout() {
+      if (!activeWorkoutEdit) return;
+      const {kind,person,weekNumber,slotId} = activeWorkoutEdit;
+      const title = $("workoutTitle").value.trim().replace(/\s+/g," ");
+      const km = Number($("workoutKm").value);
+      const dayIndex = Number($("workoutDay").value);
+      const note = $("workoutNote").value.trim();
+      if (!title || title.length > 60 || !Number.isFinite(km) || km < 0.1 || km > 100 || !Number.isInteger(dayIndex) || dayIndex < 0 || dayIndex > 6 || note.length > 300) {
+        $("workoutFeedback").dataset.state = "error";
+        $("workoutFeedback").textContent = "Revisa el nombre, la distancia (0,1–100 km), el día y la nota.";
+        return;
+      }
+      const next = {...data,workoutEdits:{...data.workoutEdits},customWorkouts:{...data.customWorkouts}};
+      if (kind === "planned") {
+        const key = workoutIdKey(person,weekNumber,slotId);
+        const preferred = data.schedulePreferences[person][String(slotId)];
+        next.workoutEdits[key] = {title,km,note};
+        const overrides = {...data.weekOverrides};
+        if (dayIndex === preferred) delete overrides[key];
+        else overrides[key] = dayIndex;
+        next.weekOverrides = overrides;
+      } else {
+        const weekKey = customWeekKey(person,weekNumber);
+        const list = [...(data.customWorkouts[weekKey] || [])];
+        if (kind === "new") {
+          const id = `custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,10)}`;
+          list.push({id,title,km,dayIndex,note});
+        } else {
+          const index = list.findIndex((item) => item.id === slotId);
+          if (index < 0) return;
+          list[index] = {...list[index],title,km,dayIndex,note};
+        }
+        next.customWorkouts[weekKey] = list;
+      }
+      const conflict = findScheduleConflict(person,weekNumber,next.schedulePreferences,next.weekOverrides,next.workoutEdits,next.deletedWorkouts,next.customWorkouts);
+      if (conflict) {
+        $("workoutFeedback").dataset.state = "error";
+        $("workoutFeedback").textContent = `Conflicto: ya hay otro entrenamiento el ${weekdays[conflict.day].toLowerCase()}. Elige otro día.`;
+        return;
+      }
+      if (saveData(next)) {
+        closeWorkoutDialog();
+        render();
+        showMessage(kind === "new" ? "Entrenamiento añadido a esta semana." : "Entrenamiento actualizado; su registro se conserva.");
+      }
+    }
+    function deleteWorkout(slotId) {
+      const person = personSelect.value;
+      const weekNumber = Number(weekSelect.value);
+      const custom = String(slotId).startsWith("custom-");
+      const entry = expectedRuns(person,weekNumber).find((item) => String(item.slotId) === String(slotId));
+      if (!entry) return;
+      const key = logKey(person,weekNumber,slotId);
+      const hasLog = Boolean(data.logs[key]);
+      const warning = hasLog ? " También se borrará el registro de esta sesión." : "";
+      if (!window.confirm(`¿Eliminar «${entry.session.title}» de la semana ${weekNumber}?${warning}`)) return;
+      const next = {...data,logs:{...data.logs},workoutEdits:{...data.workoutEdits},weekOverrides:{...data.weekOverrides},deletedWorkouts:[...data.deletedWorkouts],customWorkouts:{...data.customWorkouts}};
+      delete next.logs[key];
+      if (custom) {
+        const weekKey = customWeekKey(person,weekNumber);
+        next.customWorkouts[weekKey] = (next.customWorkouts[weekKey] || []).filter((item) => item.id !== slotId);
+        if (!next.customWorkouts[weekKey].length) delete next.customWorkouts[weekKey];
+      } else {
+        const id = workoutIdKey(person,weekNumber,Number(slotId));
+        if (!next.deletedWorkouts.includes(id)) next.deletedWorkouts.push(id);
+        delete next.workoutEdits[id];
+        delete next.weekOverrides[id];
+      }
+      if (saveData(next)) {
+        render();
+        showMessage("Entrenamiento eliminado de esta semana.");
+      }
+    }
+    function resetWeekWorkouts() {
+      const person = personSelect.value;
+      const weekNumber = Number(weekSelect.value);
+      if (!hasWeekWorkoutChanges(person,weekNumber)) return;
+      const weekPrefix = `${person}-w${weekNumber}-`;
+      const custom = data.customWorkouts[customWeekKey(person,weekNumber)] || [];
+      const customLogs = custom.filter((item) => data.logs[logKey(person,weekNumber,item.id)]);
+      const deletedLogs = data.deletedWorkouts.filter((key) => key.startsWith(weekPrefix) && data.logs[logKey(person,weekNumber,Number(key.match(/-d(\d+)$/)?.[1]))]);
+      const hasRemovedLogs = customLogs.length > 0 || deletedLogs.length > 0;
+      const warning = hasRemovedLogs ? " También se eliminarán los registros de entrenamientos que habías eliminado." : "";
+      if (!window.confirm(`¿Restaurar las sesiones originales de la semana ${weekNumber}? Se quitarán los entrenamientos añadidos y las modificaciones de nombre/distancia.${warning} Los cambios de día se conservarán.`)) return;
+      const next = {...data,logs:{...data.logs},workoutEdits:{...data.workoutEdits},deletedWorkouts:data.deletedWorkouts.filter((key) => !key.startsWith(weekPrefix)),customWorkouts:{...data.customWorkouts}};
+      Object.keys(next.workoutEdits).filter((key) => key.startsWith(weekPrefix)).forEach((key) => delete next.workoutEdits[key]);
+      custom.forEach((item) => delete next.logs[logKey(person,weekNumber,item.id)]);
+      deletedLogs.forEach((key) => delete next.logs[key]);
+      delete next.customWorkouts[customWeekKey(person,weekNumber)];
+      if (saveData(next)) {
+        render();
+        showMessage(`Sesiones originales restauradas para la semana ${weekNumber}.`);
+      }
+    }
+    function restorePlannedWorkout() {
+      if (!activeWorkoutEdit || activeWorkoutEdit.kind !== "planned") return;
+      const {person,weekNumber,slotId} = activeWorkoutEdit;
+      const key = workoutIdKey(person,weekNumber,slotId);
+      const edits = {...data.workoutEdits};
+      delete edits[key];
+      if (saveData({...data,workoutEdits:edits})) {
+        closeWorkoutDialog();
+        render();
+        showMessage("Contenido original restaurado; el día elegido para esta semana se conserva.");
+      }
+    }
     function closeDialog() { dialog.close(); activeSession = null; }
     weekSelect.addEventListener("change", () => {
       const start = weekStart(Number(weekSelect.value));
@@ -925,6 +1264,16 @@
     });
     personSelect.addEventListener("change", render);
     statusFilter.addEventListener("change", render);
+    $("addWorkoutButton").addEventListener("click", openNewWorkout);
+    $("resetWeekWorkouts").addEventListener("click", resetWeekWorkouts);
+    $("workoutForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      saveWorkout();
+    });
+    $("resetWorkoutEdit").addEventListener("click", restorePlannedWorkout);
+    $("closeWorkoutDialog").addEventListener("click", closeWorkoutDialog);
+    $("cancelWorkoutDialog").addEventListener("click", closeWorkoutDialog);
+    $("workoutDialog").addEventListener("click", (event) => { if (event.target === $("workoutDialog")) closeWorkoutDialog(); });
     $("previousMonth").addEventListener("click", () => {
       calendarMonth = new Date(Date.UTC(calendarMonth.getUTCFullYear(), calendarMonth.getUTCMonth() - 1, 1));
       renderCalendar();
@@ -980,7 +1329,7 @@
         $("scheduleFeedback").textContent = "Cada tipo de sesión necesita un día distinto.";
         return;
       }
-      const conflict = findAnyScheduleConflict(normalized,data.weekOverrides);
+      const conflict = findAnyScheduleConflict(normalized,data.weekOverrides,data.workoutEdits,data.deletedWorkouts,data.customWorkouts);
       if (conflict) {
         $("scheduleFeedback").dataset.state = "error";
         $("scheduleFeedback").textContent = `Conflicto en la semana ${conflict.weekNumber}: ya hay dos carreras el ${weekdays[conflict.day].toLowerCase()}. Ajusta los días o ese cambio semanal.`;
@@ -998,6 +1347,12 @@
       if (!window.confirm(`Restablecer el horario original de ${profileLabel(profile)} y quitar sus cambios puntuales de todas las semanas?`)) return;
       const preferences = {...data.schedulePreferences,[profile]:defaultSchedulePreferences()[profile]};
       const overrides = Object.fromEntries(Object.entries(data.weekOverrides).filter(([key]) => !key.startsWith(`${profile}-`)));
+      const conflict = findAnyScheduleConflict(preferences,overrides,data.workoutEdits,data.deletedWorkouts,data.customWorkouts);
+      if (conflict) {
+        $("scheduleFeedback").dataset.state = "error";
+        $("scheduleFeedback").textContent = `No se puede restaurar sin conflicto: semana ${conflict.weekNumber}, ${weekdays[conflict.day].toLowerCase()}. Mueve o elimina primero el entrenamiento adicional.`;
+        return;
+      }
       if (saveData({...data,schedulePreferences:preferences,weekOverrides:overrides})) {
         render();
         $("scheduleFeedback").dataset.state = "success";
@@ -1043,8 +1398,11 @@
       }
     });
     $("exportButton").addEventListener("click", () => {
-      const exportData = {schemaVersion:2, logs:data.logs, schedulePreferences:data.schedulePreferences, weekOverrides:data.weekOverrides};
-      const blob = new Blob([JSON.stringify({app:"maraton-plan-local-public", schemaVersion:2, exportedAt:new Date().toISOString(), data:exportData}, null, 2)], {type:"application/json"});
+      const exportData = {
+        schemaVersion:3, logs:data.logs, schedulePreferences:data.schedulePreferences, weekOverrides:data.weekOverrides,
+        workoutEdits:data.workoutEdits, deletedWorkouts:data.deletedWorkouts, customWorkouts:data.customWorkouts
+      };
+      const blob = new Blob([JSON.stringify({app:"maraton-plan-local-public", schemaVersion:3, exportedAt:new Date().toISOString(), data:exportData}, null, 2)], {type:"application/json"});
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
@@ -1061,21 +1419,25 @@
       try {
         const parsed = JSON.parse(await file.text());
         const incoming = parsed?.data;
-        if (parsed?.app !== "maraton-plan-local-public" || ![1,2].includes(parsed?.schemaVersion) || !incoming || ![1,2].includes(incoming.schemaVersion) || typeof incoming.logs !== "object" || incoming.logs === null || Array.isArray(incoming.logs)) {
+        if (parsed?.app !== "maraton-plan-local-public" || ![1,2,3].includes(parsed?.schemaVersion) || !incoming || ![1,2,3].includes(incoming.schemaVersion) || typeof incoming.logs !== "object" || incoming.logs === null || Array.isArray(incoming.logs)) {
           throw new Error("Formato de copia no reconocido.");
-        }
-        const logs = {};
-        for (const [key, value] of Object.entries(incoming.logs)) {
-          if (!/^runner-[ab]-w([1-9]|1\d|2[0-3])-d[0-6]$/.test(key) || !validLog(value)) throw new Error("El archivo contiene un registro no válido.");
-          logs[key] = {status:value.status, rpe:value.rpe ?? null, completedKm:value.completedKm ?? null, note:value.note || ""};
         }
         const preferences = incoming.schedulePreferences === undefined ? data.schedulePreferences : normalizeSchedulePreferences(incoming.schedulePreferences);
         const overrides = incoming.weekOverrides === undefined ? data.weekOverrides : normalizeWeekOverrides(incoming.weekOverrides);
-        if (!preferences || !overrides) throw new Error("La copia contiene preferencias de días no válidas.");
-        const conflict = findAnyScheduleConflict(preferences,overrides);
+        const workoutEdits = normalizeWorkoutEdits(incoming.workoutEdits);
+        const deletedWorkouts = normalizeDeletedWorkouts(incoming.deletedWorkouts);
+        const customWorkouts = normalizeCustomWorkouts(incoming.customWorkouts);
+          if (!preferences || !overrides || !workoutEdits || !deletedWorkouts || !customWorkouts ||
+              deletedWorkouts.some((key) => workoutEdits[key] || overrides[key])) throw new Error("La copia contiene horarios o entrenamientos no válidos.");
+        const logs = {};
+        for (const [key, value] of Object.entries(incoming.logs)) {
+          if (!isValidLogKey(key,customWorkouts) || !validLog(value)) throw new Error("El archivo contiene un registro no válido.");
+          logs[key] = {status:value.status, rpe:value.rpe ?? null, completedKm:value.completedKm ?? null, note:value.note || ""};
+        }
+        const conflict = findAnyScheduleConflict(preferences,overrides,workoutEdits,deletedWorkouts,customWorkouts);
         if (conflict) throw new Error(`La copia tiene un conflicto en la semana ${conflict.weekNumber}: dos carreras coinciden el ${weekdays[conflict.day].toLowerCase()}.`);
-        if (!window.confirm("Importar reemplazará los registros y horarios de este dispositivo; conservará las etiquetas locales. ¿Quieres continuar?")) return;
-        if (saveData({...data, logs, schedulePreferences:preferences, weekOverrides:overrides})) {
+        if (!window.confirm("Importar reemplazará los registros, horarios y sesiones editadas de este dispositivo; conservará las etiquetas locales. ¿Quieres continuar?")) return;
+        if (saveData({...data,schemaVersion:3,logs,schedulePreferences:preferences,weekOverrides:overrides,workoutEdits,deletedWorkouts,customWorkouts})) {
           render();
           showMessage("Copia importada en este dispositivo.");
         }
@@ -1120,6 +1482,7 @@
       $(`preferredDay${slot}`).innerHTML = weekdays.map((day,index) => `<option value="${index}">${day}</option>`).join("");
     }
     $("moveTargetDay").innerHTML = weekdays.map((day,index) => `<option value="${index}">${day}</option>`).join("");
+    $("workoutDay").innerHTML = weekdays.map((day,index) => `<option value="${index}">${day}</option>`).join("");
     for (let weekNumber = 1; weekNumber <= rawWeeks.length; weekNumber += 1) {
       const option = document.createElement("option");
       option.value = String(weekNumber);
