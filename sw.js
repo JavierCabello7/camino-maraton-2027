@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "maraton-plan-public-v11";
+const CACHE_NAME = "maraton-plan-public-v12";
 const APP_SHELL = [
   "./",
   "./index.html",

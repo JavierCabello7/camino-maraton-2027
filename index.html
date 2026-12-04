@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#153d35">
+  <meta name="theme-color" content="#173a2d">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Camino maratón">
@@ -234,6 +234,202 @@
       .stat span { font-size: .72rem; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+
+    :root {
+      --ink: #1d2922;
+      --muted: #59645b;
+      --paper: #f0eee6;
+      --card: #fbfaf6;
+      --line: #c9c6b8;
+      --green: #214b39;
+      --green-dark: #153727;
+      --green-pale: #e5e9dd;
+      --sun: #f6d34c;
+      --sun-dark: #554400;
+      --radius: 3px;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body { background: var(--paper); }
+    h1, .summary-head h2, .sessions-heading h2, .calendar-controls h3, .guide-content h3, .dialog-head h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 600;
+      letter-spacing: -.025em;
+    }
+    .wrap { width: min(1160px, 100% - 40px); }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 34px 0 38px;
+      border-bottom: 7px solid var(--sun);
+      background: #173a2d;
+    }
+    .hero::after {
+      content: "42,2";
+      position: absolute;
+      right: max(4vw, calc((100vw - 1160px) / 2));
+      bottom: -.31em;
+      color: #ffffff0b;
+      font: 700 clamp(8rem, 19vw, 17rem)/1 Georgia, "Times New Roman", serif;
+      letter-spacing: -.1em;
+      pointer-events: none;
+    }
+    .hero-top { position: relative; z-index: 1; }
+    .brand-smile { filter: none; }
+    .eyebrow { color: var(--sun); letter-spacing: .13em; }
+    h1 { font-size: clamp(2.2rem, 6vw, 4.3rem); }
+    .hero-copy { max-width: 650px; color: #e4e9df; }
+    .hero-badge {
+      border: 0;
+      border-left: 3px solid var(--sun);
+      border-radius: 0;
+      padding: 10px 0 10px 14px;
+      background: transparent;
+      font-size: .78rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    main { padding-top: 30px; }
+    .privacy-note {
+      border-left-color: var(--green);
+      border-radius: 0;
+      background: #e4e8dd;
+      color: #24382c;
+      padding: 15px 18px;
+    }
+    .alert {
+      border: 0;
+      border-left: 4px solid #c29116;
+      border-radius: 0;
+      background: #f8edc7;
+      color: #463812;
+      padding: 16px 19px;
+    }
+    .alert h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; }
+    .toolbar { gap: 12px; margin-top: 26px; }
+    .field label, .field-label { letter-spacing: .015em; }
+    select, input[type="text"], input[type="number"], textarea, input[type="file"],
+    .profile-edit-row input {
+      border-color: #878b7d;
+      border-radius: 3px;
+      background: var(--card);
+    }
+    .profile-editor {
+      border: 0;
+      border-left: 3px solid var(--sun);
+      border-radius: 0;
+      background: #e8e6dc;
+      padding: 14px 16px;
+    }
+    .schedule-panel, .calendar-panel, details {
+      border-color: var(--line);
+      border-radius: 3px;
+      box-shadow: none;
+    }
+    .schedule-panel > summary, summary {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 600;
+    }
+    .schedule-panel[open] > summary, .calendar-panel[open] > summary { border-bottom-color: var(--line); }
+    .button {
+      border-color: var(--green);
+      border-radius: 3px;
+      background: var(--green);
+      letter-spacing: .005em;
+    }
+    .button:hover { background: #102f22; }
+    .button.secondary { border-color: #637568; background: transparent; color: var(--green-dark); }
+    .button.secondary:hover { background: #e5e9dd; }
+    .button:disabled { opacity: .52; cursor: not-allowed; }
+    .week-summary {
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--green);
+      border-radius: 3px;
+      background: var(--card);
+      padding: 22px 24px;
+      box-shadow: none;
+    }
+    .summary-head h2, .sessions-heading h2 { font-size: 1.55rem; }
+    .phase {
+      border: 1px solid #b4b8a8;
+      border-radius: 2px;
+      background: transparent;
+      color: var(--green-dark);
+      font-size: .74rem;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+    progress { accent-color: var(--green); }
+    progress::-webkit-progress-bar { background: #e1e1d7; }
+    progress::-webkit-progress-value { background: var(--green); }
+    progress::-moz-progress-bar { background: var(--green); }
+    .plan-progress { border-top-style: dashed; }
+    .stats {
+      gap: 0;
+      border-top: 1px solid var(--line);
+      margin-top: 17px;
+      padding-top: 12px;
+    }
+    .stat {
+      border-right: 1px solid var(--line);
+      border-radius: 0;
+      background: transparent;
+      padding: 10px 14px 7px 0;
+    }
+    .stat + .stat { padding-left: 14px; }
+    .stat:last-child { border-right: 0; }
+    .stat strong { font: 600 1.65rem/1.1 Georgia, "Times New Roman", serif; }
+    .stat span { display: block; margin-top: 5px; }
+    .calendar-panel { margin-top: 16px; }
+    .calendar-panel > summary { padding: 17px 20px; }
+    .calendar-icon { border-radius: 2px; background: var(--sun); }
+    .calendar-day { border-radius: 2px; background: #f0efe8; }
+    .calendar-day.has-plan { border-color: #d3d1c5; background: var(--card); }
+    .calendar-day.is-selected { outline-color: #1c6045; }
+    .sessions-heading { margin-top: 30px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+    .session-grid { gap: 14px; }
+    .session-card {
+      border-radius: 3px;
+      background: var(--card);
+      padding: 19px;
+      box-shadow: none;
+    }
+    .session-card.done { border-color: #7d9d83; border-left: 4px solid #397448; background: #f3f5ed; }
+    .session-card.omitted { border-color: #c4a36a; border-left: 4px solid #a36a18; background: #faf4e5; }
+    .session-card.custom-workout { border-style: dashed; border-left: 4px dashed var(--green); }
+    .session-top h3 { font-family: Georgia, "Times New Roman", serif; font-size: 1.15rem; font-weight: 600; }
+    .session-km { font: 600 1.75rem/1.1 Georgia, "Times New Roman", serif; }
+    .session-description { color: #2f3d33; }
+    .status { border-radius: 2px; letter-spacing: .04em; text-transform: uppercase; }
+    .session-detail { display: block; border-top: 1px dotted var(--line); padding-top: 8px; }
+    .session-footer { align-items: flex-start; }
+    .q-item { border-radius: 3px; background: #f1f0e9; }
+    .note-box { border-radius: 2px; }
+    footer { border-top-color: #a9aa9e; }
+    dialog { border-radius: 4px; background: var(--card); }
+    .icon-button { border-radius: 3px; }
+    #liveMessage { padding-top: 5px; }
+    @media (max-width: 720px) {
+      .wrap { width: min(100% - 26px, 1160px); }
+      .hero { padding: 24px 0 27px; }
+      .hero::after { right: 7px; bottom: -.18em; font-size: 8rem; }
+      .hero-badge { margin-top: 12px; }
+      main { padding-top: 18px; }
+      .week-summary { padding: 17px 15px; }
+      .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .stat, .stat + .stat { padding: 9px 7px; }
+      .stat strong { font-size: 1.28rem; }
+      .button.small { min-height: 44px; }
+      .session-card { padding: 15px; }
+      .calendar-panel > summary { padding: 14px; }
+    }
+    @media (max-width: 380px) {
+      .wrap { width: min(100% - 22px, 1160px); }
+      .week-summary { padding: 15px 12px; }
+      .stat, .stat + .stat { padding: 8px 5px; }
+      .stat span { font-size: .69rem; }
+      .phase { white-space: normal; text-align: center; }
+    }
   </style>
 </head>
 <body>
@@ -248,7 +444,7 @@
             <path d="M27 56c4 16 15 24 23 24s19-8 23-24" fill="none" stroke="#26352c" stroke-linecap="round" stroke-width="7"/>
           </svg>
           <div>
-          <p class="eyebrow">Plan compartido · 7 dic 2026 — 16 may 2027</p>
+          <p class="eyebrow">Cuaderno de carrera · 7 dic 2026 — 16 may 2027</p>
           <h1>Camino a la maratón</h1>
           <p class="hero-copy">Entrenamientos claros, registro sencillo y una semana cada vez. El plan es una propuesta para revisar según sensaciones y orientación profesional; no es una garantía de resultado.</p>
           </div>
@@ -361,7 +557,7 @@
       </div>
       <div class="stats">
         <div class="stat"><strong id="plannedKm">—</strong><span id="plannedKmLabel">km planificados</span></div>
-        <div class="stat"><strong id="completedKm">—</strong><span>km marcados como hechos</span></div>
+        <div class="stat"><strong id="completedKm">—</strong><span>km registrados en sesiones</span></div>
         <div class="stat"><strong id="peakInfo">—</strong><span>pico semanal del plan</span></div>
       </div>
     </section>
@@ -522,6 +718,7 @@
     const PROFILE_IDS = Object.keys(DEFAULT_PROFILE_LABELS);
     const runSlots = [0,1,3,6];
     const planIndexBySlot = {0:0,1:1,3:2,6:3};
+    const LOG_KEY_PATTERN = /^runner-[ab]-w([1-9]|1\d|2[0-3])-(?:d[0-6]|custom-[a-z0-9-]{8,50})$/;
     const rawWeeks = [
       [[7,0,7,8,22],[7,0,7,8,22]],
       [[6,5,6,9,26],[6,5,6,9,26]],
@@ -656,8 +853,17 @@
       }
       return normalized;
     }
-    function isValidLogKey(key,customWorkouts) {
-      if (/^runner-[ab]-w([1-9]|1\d|2[0-3])-d[0-6]$/.test(key)) return true;
+    function isValidLogKey(key,customWorkouts,deletedWorkouts = []) {
+      const planned = key.match(/^(runner-[ab])-w([1-9]|1\d|2[0-3])-d(0|1|2|3|6)$/);
+      if (planned) {
+        const profile = planned[1];
+        const weekNumber = Number(planned[2]);
+        const slot = Number(planned[3]);
+        if (slot === 2) return true;
+        const profileIndex = profile === "runner-a" ? 0 : 1;
+        return rawWeeks[weekNumber - 1][profileIndex][planIndexBySlot[slot]] > 0 &&
+          !deletedWorkouts.includes(workoutIdKey(profile,weekNumber,slot));
+      }
       const match = key.match(/^(runner-[ab])-w([1-9]|1\d|2[0-3])-(custom-[a-z0-9-]{8,50})$/);
       return Boolean(match && (customWorkouts[customWeekKey(match[1],Number(match[2]))] || []).some((workout) => workout.id === match[3]));
     }
@@ -718,15 +924,20 @@
         const saved = localStorage.getItem(STORAGE_KEY);
         if (!saved) return freshData();
         const parsed = JSON.parse(saved);
-        if (!parsed || ![1,2,3].includes(parsed.schemaVersion) || typeof parsed.logs !== "object" || parsed.logs === null || Array.isArray(parsed.logs)) return freshData();
+        if (!parsed || ![1,2,3].includes(parsed.schemaVersion) || typeof parsed.logs !== "object" || parsed.logs === null || Array.isArray(parsed.logs)) {
+          showMessage("Los datos guardados no tienen un formato compatible. No se han borrado; puedes importar una copia JSON válida.");
+          return freshData();
+        }
         const clean = freshData();
+        let discardedLogs = 0;
         if (parsed.profileLabels && typeof parsed.profileLabels === "object" && !Array.isArray(parsed.profileLabels)) {
           PROFILE_IDS.forEach((profile) => {
             if (validProfileLabel(parsed.profileLabels[profile])) clean.profileLabels[profile] = parsed.profileLabels[profile].trim();
           });
         }
         Object.entries(parsed.logs).forEach(([key, value]) => {
-          if (validLog(value) && typeof key === "string") clean.logs[key] = {status:value.status, rpe:value.rpe ?? null, completedKm:value.completedKm ?? null, note:value.note || ""};
+          if (LOG_KEY_PATTERN.test(key) && validLog(value)) clean.logs[key] = {status:value.status, rpe:value.rpe ?? null, completedKm:value.completedKm ?? null, note:value.note || ""};
+          else discardedLogs += 1;
         });
         const preferences = normalizeSchedulePreferences(parsed.schedulePreferences);
         const overrides = normalizeWeekOverrides(parsed.weekOverrides);
@@ -744,7 +955,13 @@
         } else {
           showMessage("El horario o los entrenamientos guardados tenían un conflicto o formato inválido; se restauraron los valores originales. Tus registros se conservaron.");
         }
-        Object.entries(clean.logs).forEach(([key]) => { if (!isValidLogKey(key,clean.customWorkouts)) delete clean.logs[key]; });
+        Object.entries(clean.logs).forEach(([key]) => {
+          if (!isValidLogKey(key,clean.customWorkouts,clean.deletedWorkouts)) {
+            delete clean.logs[key];
+            discardedLogs += 1;
+          }
+        });
+        if (discardedLogs) showMessage(`${discardedLogs} registro(s) con datos no válidos se omitieron; los demás se conservaron.`);
         const normalized = JSON.stringify(clean);
         if (saved !== normalized) {
           try {
@@ -755,6 +972,7 @@
         }
         return clean;
       } catch (error) {
+        showMessage("No se pudieron leer los datos guardados. No se han borrado; puedes importar una copia JSON válida.");
         return freshData();
       }
     }
@@ -764,7 +982,7 @@
         data = next;
         return true;
       } catch (error) {
-        showMessage("No se pudo guardar en este navegador. Comprueba el espacio disponible y vuelve a intentarlo.");
+        showMessage("No se pudo guardar en este navegador. Comprueba el espacio disponible y los permisos del almacenamiento.");
         return false;
       }
     }
@@ -1431,7 +1649,7 @@
               deletedWorkouts.some((key) => workoutEdits[key] || overrides[key])) throw new Error("La copia contiene horarios o entrenamientos no válidos.");
         const logs = {};
         for (const [key, value] of Object.entries(incoming.logs)) {
-          if (!isValidLogKey(key,customWorkouts) || !validLog(value)) throw new Error("El archivo contiene un registro no válido.");
+          if (!isValidLogKey(key,customWorkouts,deletedWorkouts) || !validLog(value)) throw new Error("El archivo contiene un registro no válido o asociado a una sesión inexistente.");
           logs[key] = {status:value.status, rpe:value.rpe ?? null, completedKm:value.completedKm ?? null, note:value.note || ""};
         }
         const conflict = findAnyScheduleConflict(preferences,overrides,workoutEdits,deletedWorkouts,customWorkouts);
